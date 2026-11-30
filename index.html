@@ -340,7 +340,7 @@
     <div id="viewLiveTv" class="flex w-full h-full">
 
       <!-- ══ LEFT 70% ══ -->
-      <div class="flex flex-col h-full overflow-y-auto no-scrollbar" style="width:70%">
+      <div id="tvScrollLeft" class="flex flex-col h-full overflow-y-auto no-scrollbar" style="width:70%">
 
         <!-- NATIONAL SUMMARY BAR (6 KPI CARDS - SESUAI GAMBAR) -->
         <div class="grid grid-cols-6 gap-2.5 px-5 pt-3 pb-2">
@@ -415,7 +415,7 @@
 
       <!-- ══ RIGHT 30% SIDEBAR (MATCHING dashboard-live-monitoring.html) ══ -->
       <div class="theme-panel-right border-l flex flex-col overflow-hidden" style="width:30%">
-        <div class="flex-1 overflow-y-auto no-scrollbar">
+        <div id="tvScrollRight" class="flex-1 overflow-y-auto no-scrollbar">
 
           <!-- 1. SLA & UTILIZATION (CIRCULAR GAUGES) -->
           <div class="px-5 pt-3 pb-3 border-b" style="border-color:var(--line)">
@@ -1022,6 +1022,48 @@ function fetchSiteData(siteKey) {
   window[cbName] = function(data) {
     loaded = true;
     cleanup();
+
+    // ═══ SINKRONISASI JUMLAH STALL REAL-TIME DARI GOOGLE SHEET ═══
+    if (data) {
+      // A. Ambil dari data.settings (pengaturan aktif cabang)
+      if (data.settings && data.settings.stalls != null) {
+        const sVal = parseInt(data.settings.stalls, 10);
+        if (!isNaN(sVal) && sVal > 0) {
+          SITES_CONFIG[siteKey].stalls = sVal;
+        }
+      }
+
+      // B. Ambil dari data.siteStalls (Kolom C sheet SITE untuk semua cabang)
+      if (data.siteStalls && typeof data.siteStalls === "object") {
+        Object.keys(data.siteStalls).forEach(k => {
+          const upKey = k.toUpperCase();
+          if (SITES_CONFIG[upKey]) {
+            const val = parseInt(data.siteStalls[k], 10);
+            if (!isNaN(val) && val > 0) {
+              SITES_CONFIG[upKey].stalls = val;
+            }
+          }
+        });
+      }
+
+      // C. Ambil dari data.stalls langsung jika ada
+      if (data.stalls != null) {
+        const sVal = parseInt(data.stalls, 10);
+        if (!isNaN(sVal) && sVal > 0) {
+          SITES_CONFIG[siteKey].stalls = sVal;
+        }
+      }
+
+      // Simpan ke localStorage agar sinkron dengan admin & persist
+      try {
+        const cachedStalls = JSON.parse(localStorage.getItem("sq_site_stalls") || "{}");
+        Object.keys(SITES_CONFIG).forEach(k => {
+          if (SITES_CONFIG[k].stalls) cachedStalls[k] = SITES_CONFIG[k].stalls;
+        });
+        localStorage.setItem("sq_site_stalls", JSON.stringify(cachedStalls));
+      } catch(e) {}
+    }
+
     if (data && data.records) {
       rawData[siteKey] = data.records.map(r => ({ ...r, site: siteKey }));
       fetchStatus[siteKey] = "success";
@@ -1118,10 +1160,9 @@ function renderSiteCards() {
           </div>
           <div class="flex items-center justify-between text-xs">
             <div class="flex items-center gap-1.5" id="siteMechDots_${siteKey}">
-              <span class="text-gray-400">Mekanik:</span>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
-              <span class="text-gray-400 text-[11px] ml-1">2/2 Stall</span>
+              <span style="color:var(--mut)">Mekanik:</span>
+              ${Array.from({ length: conf.stalls || 2 }, () => `<span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>`).join('')}
+              <span class="text-[11px] ml-1 font-semibold" style="color:var(--mut)">0/${conf.stalls || 2} Stall</span>
             </div>
             <span class="text-[11px] text-blue-400 font-semibold group-hover:underline">Lihat Rincian →</span>
           </div>
@@ -1224,6 +1265,22 @@ function renderDashboard() {
     const elSiteAvgWait = $(`#siteAvgWait_${siteKey}`); if (elSiteAvgWait) elSiteAvgWait.textContent = sAvgWait != null ? formatMinutes(sAvgWait) : "-";
     const elSiteAvgScl = $(`#siteAvgScl_${siteKey}`); if (elSiteAvgScl) elSiteAvgScl.textContent = sAvgScl != null ? formatMinutes(sAvgScl) : "-";
     const elSiteAvgTot = $(`#siteAvgTotal_${siteKey}`); if (elSiteAvgTot) elSiteAvgTot.textContent = sAvgTot != null ? formatMinutes(sAvgTot) : "-";
+
+    // ═══ UPDATE STATUS & JUMLAH STALL / MEKANIK REAL-TIME DARI GOOGLE SHEET ═══
+    const totalStalls = SITES_CONFIG[siteKey].stalls || 2;
+    const activeInStall = Math.min(countProc, totalStalls);
+    const mechContainer = $(`#siteMechDots_${siteKey}`);
+    if (mechContainer) {
+      let dotsHtml = '<span style="color:var(--mut)">Mekanik:</span>';
+      for (let i = 0; i < totalStalls; i++) {
+        const isWorking = (i < activeInStall);
+        const dotClass = isWorking ? 'bg-blue-400' : 'bg-emerald-400';
+        const dotTitle = isWorking ? `Stall ${i+1}: Aktif Mengerjakan` : `Stall ${i+1}: Siap / Standby`;
+        dotsHtml += `<span class="w-2.5 h-2.5 rounded-full ${dotClass} inline-block" title="${dotTitle}"></span>`;
+      }
+      dotsHtml += `<span class="text-[11px] ml-1 font-semibold" style="color:var(--mut)">${activeInStall}/${totalStalls} Stall</span>`;
+      mechContainer.innerHTML = dotsHtml;
+    }
   });
 
   // 2. Filter Global untuk Master Summary
@@ -2051,12 +2108,141 @@ function renderKpiModal() {
   tbody.innerHTML = rowsHtml;
 }
 
+
+/* ═══════════ 🔄 AUTO-SCROLL ENGINE (TV MONITORING REAL-TIME - SMOOTH GLIDE) ═══════════ */
+function initAutoScroll() {
+  // Fungsi animasi scroll kembali dengan easing cubic super lembut & lambat (tanpa hentakan kasar)
+  function smoothGlideTo(el, targetPos, duration, onComplete) {
+    const startPos = el.scrollTop;
+    const distance = targetPos - startPos;
+    if (Math.abs(distance) < 2) {
+      el.scrollTop = targetPos;
+      if (onComplete) onComplete();
+      return;
+    }
+
+    const startTime = performance.now();
+    // Easing cubic in-out yang sangat lembut & elegan
+    const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+    function glide(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const ease = easeInOutCubic(progress);
+      el.scrollTop = startPos + (distance * ease);
+
+      if (progress < 1) {
+        requestAnimationFrame(glide);
+      } else {
+        el.scrollTop = targetPos;
+        if (onComplete) onComplete();
+      }
+    }
+
+    requestAnimationFrame(glide);
+  }
+
+  const setupScroller = (containerId, speed = 0.40, pauseDuration = 3500) => {
+    const el = document.getElementById(containerId);
+    if (!el) return;
+
+    let isPaused = false;
+    let isGliding = false;
+    let pauseTimer = null;
+    let scrollPos = el.scrollTop;
+
+    // Pause on hover mouse & touch (agar user dapat membaca atau klik dengan tenang)
+    el.addEventListener("mouseenter", () => { isPaused = true; });
+    el.addEventListener("mouseleave", () => { 
+      isPaused = false; 
+      if (!isGliding) scrollPos = el.scrollTop; 
+    });
+    el.addEventListener("touchstart", () => { isPaused = true; }, { passive: true });
+    el.addEventListener("touchend", () => {
+      clearTimeout(pauseTimer);
+      pauseTimer = setTimeout(() => { 
+        isPaused = false; 
+        if (!isGliding) scrollPos = el.scrollTop; 
+      }, 2000);
+    }, { passive: true });
+
+    // Pause jika user scroll manual via mouse wheel
+    el.addEventListener("wheel", () => {
+      isPaused = true;
+      clearTimeout(pauseTimer);
+      pauseTimer = setTimeout(() => { 
+        isPaused = false; 
+        if (!isGliding) scrollPos = el.scrollTop; 
+      }, 3000);
+    }, { passive: true });
+
+    let lastTime = performance.now();
+
+    function step(now) {
+      const dt = now - lastTime;
+      lastTime = now;
+
+      const viewTv = $("#viewLiveTv");
+      const isTvActive = viewTv && !viewTv.classList.contains("hide") && viewTv.style.display !== "none";
+
+      if (isTvActive && !isPaused && !isGliding && el.scrollHeight > el.clientHeight + 15) {
+        const maxScroll = el.scrollHeight - el.clientHeight;
+        // Kecepatan pelan & stabil (~22-25px per detik)
+        scrollPos += speed * (dt / 16.6);
+
+        if (scrollPos >= maxScroll) {
+          scrollPos = maxScroll;
+          el.scrollTop = maxScroll;
+          isPaused = true;
+
+          // Berhenti santai di paling bawah (3.5 detik) agar data terbaca tuntas
+          pauseTimer = setTimeout(() => {
+            isGliding = true;
+            // Meluncur pelan & super halus kembali ke paling atas (durasi 2.8 detik)
+            smoothGlideTo(el, 0, 2800, () => {
+              isGliding = false;
+              scrollPos = 0;
+              // Berhenti sejenak di paling atas (2.5 detik) sebelum mulai scrolling ke bawah lagi
+              pauseTimer = setTimeout(() => {
+                isPaused = false;
+                lastTime = performance.now();
+              }, 2500);
+            });
+          }, pauseDuration);
+        } else {
+          el.scrollTop = scrollPos;
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+  };
+
+  // Jalankan untuk sisi kiri dan kanan secara mandiri dengan kecepatan yang sangat halus
+  setupScroller("tvScrollLeft", 0.40, 3500);
+  setupScroller("tvScrollRight", 0.45, 3500);
+}
+
 /* ═══════════ BOOT INITIALIZATION ═══════════ */
 document.addEventListener("DOMContentLoaded", () => {
+  // Muat cache stall lokal yang disinkronkan dengan admin
+  try {
+    const cachedStalls = JSON.parse(localStorage.getItem("sq_site_stalls") || "{}");
+    Object.keys(cachedStalls).forEach(k => {
+      const upKey = k.toUpperCase();
+      if (SITES_CONFIG[upKey] && cachedStalls[k] > 0) {
+        SITES_CONFIG[upKey].stalls = cachedStalls[k];
+      }
+    });
+  } catch(e) {}
+
   $("#dateFilter").value = selectedDate;
   renderSiteCards();
   refreshAll();
   startClock();
+  initAutoScroll();
 });
 </script>
 
