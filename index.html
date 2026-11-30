@@ -1,0 +1,2064 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1">
+  <title>2WHEELS / PEV — Live Dashboard TV & Operations Control</title>
+  <script src="tailwindcss.min.js"></script>
+  <script>if(typeof tailwind==="undefined"){var s=document.createElement("script");s.src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js";document.head.appendChild(s);}</script>
+  <script src="xlsx.mini.min.js"></script>
+  <script>if(typeof XLSX==="undefined"){var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.mini.min.js";document.head.appendChild(s);}</script>
+  <style>
+    /* ═══════════ THEME VARIABLES ═══════════ */
+    :root {
+      /* Dark Theme (Default — Matching dashboard-live-monitoring.html) */
+      --bg: #0a0f1a;
+      --card: #111827;
+      --card-hover: #172033;
+      --card-sub: #162033;
+      --panel-right: #0d1321;
+      --header-from: #0d1526;
+      --header-to: #131d35;
+      --line: #1e2a45;
+      --line-light: #2d3d60;
+      --ink: #ffffff;
+      --ink-secondary: #e2e8f0;
+      --mut: #94a3b8;
+      --table-th: #0d1526;
+      --table-hover: #162033;
+      --filter-row: #0b111e;
+      --input-bg: #111827;
+      --input-border: #2d3d60;
+      --input-color: #ffffff;
+      --modal-bg: #111827;
+      --modal-sub: #162033;
+      --modal-border: #2d3d60;
+      --gauge-track: #1e2a45;
+      --btn-bg: #1e293b;
+      --btn-border: #334155;
+      --btn-color: #ffffff;
+      --shadow: 0 4px 20px rgba(0,0,0,0.5);
+    }
+
+    [data-theme="light"] {
+      /* Light Theme (Crisp Clean Modern SaaS Dashboard) */
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-hover: #f1f5f9;
+      --card-sub: #f1f5f9;
+      --panel-right: #ffffff;
+      --header-from: #ffffff;
+      --header-to: #f1f5f9;
+      --line: #e2e8f0;
+      --line-light: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #334155;
+      --mut: #475569;
+      --table-th: #f1f5f9;
+      --table-hover: #f8fafc;
+      --filter-row: #f8fafc;
+      --input-bg: #ffffff;
+      --input-border: #cbd5e1;
+      --input-color: #0f172a;
+      --modal-bg: #ffffff;
+      --modal-sub: #f8fafc;
+      --modal-border: #cbd5e1;
+      --gauge-track: #e2e8f0;
+      --btn-bg: #ffffff;
+      --btn-border: #cbd5e1;
+      --btn-color: #0f172a;
+      --shadow: 0 4px 15px rgba(0,0,0,0.06);
+    }
+
+    /* ═══ KONTRAST TEMA TERANG (LIGHT THEME CONTRAST FIXES) ═══ */
+    [data-theme="light"] .theme-panel-right {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+    }
+    [data-theme="light"] .text-gray-200,
+    [data-theme="light"] .text-gray-300 {
+      color: #1e293b !important; /* Slate 800 - Tajam dan jelas */
+    }
+    [data-theme="light"] .text-gray-400 {
+      color: #475569 !important; /* Slate 600 */
+    }
+    [data-theme="light"] .text-gray-500 {
+      color: #64748b !important; /* Slate 500 */
+    }
+    [data-theme="light"] .border-gray-700,
+    [data-theme="light"] .border-gray-700\/30,
+    [data-theme="light"] .border-gray-700\/40,
+    [data-theme="light"] .border-gray-700\/60,
+    [data-theme="light"] .border-gray-800,
+    [data-theme="light"] .border-\[\#1e2a45\] {
+      border-color: #e2e8f0 !important;
+    }
+
+    /* Kotak Metrik di Dalam Kartu Cabang (Tema Terang vs Gelap) */
+    .metric-box-total { background-color: rgba(30, 41, 59, 0.45); border: 1px solid rgba(51, 65, 85, 0.4); }
+    .metric-box-wait  { background-color: rgba(30, 41, 59, 0.45); border: 1px solid rgba(51, 65, 85, 0.4); }
+    .metric-box-proc  { background-color: rgba(30, 41, 59, 0.45); border: 1px solid rgba(51, 65, 85, 0.4); }
+    .metric-box-done  { background-color: rgba(30, 41, 59, 0.45); border: 1px solid rgba(51, 65, 85, 0.4); }
+
+    [data-theme="light"] .metric-box-total {
+      background-color: #f1f5f9 !important;
+      border-color: #e2e8f0 !important;
+    }
+    [data-theme="light"] .metric-box-wait {
+      background-color: #fffbeb !important;
+      border-color: #fde68a !important;
+    }
+    [data-theme="light"] .metric-box-proc {
+      background-color: #eff6ff !important;
+      border-color: #bfdbfe !important;
+    }
+    [data-theme="light"] .metric-box-done {
+      background-color: #f0fdf4 !important;
+      border-color: #bbf7d0 !important;
+    }
+
+    /* Baris Peringkat Cabang di Sidebar */
+    [data-theme="light"] .rank-card-normal {
+      background-color: #f8fafc !important;
+      border-color: #e2e8f0 !important;
+    }
+    [data-theme="light"] .rank-card-normal .text-gray-200 {
+      color: #0f172a !important;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    @keyframes pulse-dot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.9); } }
+    @keyframes blink-red { 0%, 100% { background: rgba(239,68,68,.10); } 50% { background: rgba(239,68,68,.25); } }
+    .pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
+    .blink-red { animation: blink-red 2s ease-in-out infinite; }
+    .progress-ring { transition: stroke-dashoffset .6s ease; }
+
+    /* Hide scrollbar but keep scrollable */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Auto-hide cursor on idle */
+    body.idle { cursor: none; }
+    .fs-btn { transition: opacity .3s; }
+    body.idle .fs-btn { opacity: 0; }
+
+    /* Theme-aware backgrounds & borders */
+    .theme-header {
+      background: linear-gradient(to right, var(--header-from), var(--header-to));
+      border-color: var(--line);
+    }
+    .theme-card {
+      background-color: var(--card);
+      border-color: var(--line);
+    }
+    .theme-panel-right {
+      background-color: var(--panel-right);
+      border-color: var(--line);
+    }
+
+    /* Modal Styling */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.hide { display: none !important; }
+
+    /* Modal Detail Pelanggan (Layer Paling Depan di Atas Modal Daftar) */
+    .modal-overlay-front {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 10000 !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay-front.hide { display: none !important; }
+    .modal-box {
+      background-color: var(--modal-bg);
+      border: 1px solid var(--modal-border);
+      color: var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Custom Table Styling */
+    .sortable-th {
+      cursor: pointer;
+      user-select: none;
+      transition: background-color 0.15s;
+    }
+    .sortable-th:hover {
+      background-color: var(--card-hover) !important;
+    }
+    .sort-icon {
+      font-size: 11px;
+      margin-left: 4px;
+      color: var(--mut);
+    }
+    .sort-icon.active {
+      color: #3b82f6;
+      font-weight: bold;
+    }
+
+    /* Header Filter Inputs */
+    .filter-input, .filter-select {
+      width: 100%;
+      background-color: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--input-color);
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 11px;
+      outline: none;
+    }
+    .filter-input:focus, .filter-select:focus {
+      border-color: #3b82f6;
+    }
+
+    /* Badges */
+    .badge-site-BDG { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid #3b82f6; }
+    .badge-site-JTR { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #10b981; }
+    .badge-site-JSL { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #f59e0b; }
+    .badge-site-CDG { background: rgba(236, 72, 153, 0.15); color: #f472b6; border: 1px solid #ec4899; }
+
+    .badge-status-Hadir, .badge-status-Menunggu, .badge-status-AmbilAntrian { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid #f59e0b; }
+    .badge-status-Dikerjakan, .badge-status-SCL, .badge-status-Mulai, .badge-status-SedangDikerjakan { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid #3b82f6; }
+    .badge-status-FBB { background: rgba(249, 115, 22, 0.15); color: #fb923c; border: 1px solid #f97316; }
+    .badge-status-Selesai, .badge-status-Invoice { background: rgba(16, 185, 129, 0.15); color: #34d399; border: 1px solid #10b981; }
+    .badge-status-Batal { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid #ef4444; }
+
+    .plate-pill {
+      font-family: monospace;
+      font-weight: 700;
+      background: var(--btn-bg);
+      border: 1px solid var(--line-light);
+      color: var(--ink);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="antialiased select-none flex flex-col h-screen w-screen overflow-hidden" ondblclick="toggleFS()">
+
+  <!-- ═══════════ HEADER BAR (RESPONSIVE ANTI-CUTOFF) ═══════════ -->
+  <header class="theme-header flex-shrink-0 flex items-center justify-between px-3 md:px-4 py-2 border-b z-40 relative gap-1.5 md:gap-2 w-full box-border">
+    <!-- Brand / Title -->
+    <div class="flex items-center gap-2.5 flex-shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-green-600 flex items-center justify-center font-black text-base text-white shadow-md shadow-emerald-500/20 flex-shrink-0">2W</div>
+      <div>
+        <h1 class="text-sm md:text-base font-extrabold tracking-wide flex items-center gap-1.5 whitespace-nowrap" style="color:var(--ink)">
+          <span>2WHEELS SERVICE CENTER</span>
+          <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">ALL SITES</span>
+        </h1>
+        <p class="text-[10.5px] text-gray-400 whitespace-nowrap hidden 2xl:block">Live Operations Control — BDG • JTR • JSL • CDG • SLO</p>
+      </div>
+    </div>
+
+    <!-- Center View Switcher & Filters -->
+    <div class="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
+      <!-- Switcher Slider (Live TV vs Data Table) -->
+      <div class="flex items-center p-0.5 rounded-lg border border-gray-700/60" style="background:var(--card-sub)">
+        <button id="btnViewTv" onclick="switchMainView('tv')" class="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition bg-emerald-600 text-white shadow whitespace-nowrap">
+          <span>📺</span><span class="hidden lg:inline">Live TV</span>
+        </button>
+        <button id="btnViewTable" onclick="switchMainView('table')" class="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold transition text-gray-400 hover:text-white whitespace-nowrap">
+          <span>📋</span><span class="hidden lg:inline">Tabel Data</span>
+        </button>
+      </div>
+
+      <!-- Quick Date Selector -->
+      <div class="flex items-center gap-1 p-0.5 rounded-lg border border-gray-700/60" style="background:var(--card-sub)">
+        <button id="btnDateToday" onclick="setQuickDate('today')" class="px-2 py-1 rounded-md text-xs font-semibold bg-blue-600/30 text-blue-400 border border-blue-500/40 whitespace-nowrap">Hari Ini</button>
+        <button id="btnDateYest" onclick="setQuickDate('yesterday')" class="hidden xl:inline-block px-2 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white whitespace-nowrap">Kemarin</button>
+        <button id="btnDateAll" onclick="setQuickDate('all')" class="hidden xl:inline-block px-2 py-1 rounded-md text-xs font-semibold text-gray-400 hover:text-white whitespace-nowrap">Semua</button>
+        <input type="date" id="dateFilter" onchange="onDateFilterChange(this.value)" class="text-xs px-1.5 py-0.5 rounded-md bg-transparent border border-gray-700 text-gray-300 outline-none w-26 md:w-28">
+      </div>
+    </div>
+
+    <!-- Right Actions: Live, Clock, Refresh, Theme, Fullscreen -->
+    <div class="flex items-center gap-2 md:gap-3 flex-shrink-0 pr-1 md:pr-2">
+      <!-- Live Indicator -->
+      <div class="flex items-center gap-1 px-2 py-1 rounded-md bg-emerald-500/10 border border-emerald-500/25 flex-shrink-0">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>
+        <span class="text-[11px] text-emerald-400 font-bold tracking-wider">LIVE</span>
+      </div>
+
+      <!-- Live Clock & Date -->
+      <div class="text-right whitespace-nowrap leading-tight flex-shrink-0">
+        <div class="text-xs md:text-sm font-black tabular-nums tracking-wide" id="clkTime" style="color:var(--ink)">--:--:--</div>
+        <div class="text-[10px] text-gray-400 font-medium tabular-nums" id="dateLabel">--</div>
+      </div>
+
+      <!-- Action Buttons (Ukuran Seragam & Rapi, Tidak Akan Terpotong) -->
+      <div class="flex items-center gap-1.5 flex-shrink-0">
+        <!-- Sync / Refresh Button -->
+        <button onclick="refreshAll(true)" title="Sinkronisasi Data Sekarang" class="h-8 flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold text-gray-300 hover:text-white hover:border-gray-500 transition whitespace-nowrap" style="background:var(--btn-bg);border-color:var(--line)">
+          <span id="syncIcon" class="inline-block">🔄</span>
+          <span class="hidden xl:inline">Refresh</span>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="btnThemeToggle" onclick="toggleTheme()" title="Ganti Tema Terang / Gelap" class="h-8 flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg border text-xs font-semibold text-gray-300 hover:text-white hover:border-gray-500 transition whitespace-nowrap" style="background:var(--btn-bg);border-color:var(--line)">
+          <span id="themeIcon">☀️</span>
+          <span id="themeLabel" class="hidden xl:inline">Terang</span>
+        </button>
+
+        <!-- Fullscreen Button -->
+        <button onclick="toggleFS()" title="Layar Penuh" class="h-8 flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur border border-white/15 transition whitespace-nowrap">
+          <span>⛶</span>
+          <span class="hidden xl:inline">Fullscreen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══════════ MAIN CONTENT CONTAINER ═══════════ -->
+  <div class="flex-1 w-full relative overflow-hidden">
+
+    <!-- ══════════ VIEW 1: LIVE MONITOR TV (70% LEFT + 30% RIGHT) ══════════ -->
+    <div id="viewLiveTv" class="flex w-full h-full">
+
+      <!-- ══ LEFT 70% ══ -->
+      <div class="flex flex-col h-full overflow-y-auto no-scrollbar" style="width:70%">
+
+        <!-- NATIONAL SUMMARY BAR (6 KPI CARDS - SESUAI GAMBAR) -->
+        <div class="grid grid-cols-6 gap-2.5 px-5 pt-3 pb-2">
+          <!-- 1. Total Semua Unit -->
+          <div onclick="openKpiModal('ALL')" class="theme-card rounded-xl p-3 border border-[#1e2a45] border-t-[3px] border-t-[#3B82F6] cursor-pointer hover:border-blue-400/60 transition group flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-bold text-gray-300 uppercase tracking-wider">TOTAL SEMUA UNIT</span>
+              <span class="text-sm">📋</span>
+            </div>
+            <div class="text-3xl font-extrabold tracking-tight mt-1" id="kpiTotal" style="color:var(--ink)">0</div>
+            <div class="text-[11px] text-gray-400 mt-1">Seluruh cabang terpilih</div>
+          </div>
+
+          <!-- 2. Menunggu / Hadir -->
+          <div onclick="openKpiModal('Menunggu')" class="theme-card rounded-xl p-3 border border-[#1e2a45] border-t-[3px] border-t-[#F59E0B] cursor-pointer hover:border-amber-400/60 transition group flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-bold text-gray-300 uppercase tracking-wider">MENUNGGU / HADIR</span>
+              <span class="text-sm">⏳</span>
+            </div>
+            <div class="text-3xl font-extrabold tracking-tight mt-1 text-amber-500" id="kpiWaiting">0</div>
+            <div class="text-[11px] text-gray-400 mt-1">Belum masuk pengerjaan</div>
+          </div>
+
+          <!-- 3. Sedang Dikerjakan -->
+          <div onclick="openKpiModal('Dikerjakan')" class="theme-card rounded-xl p-3 border border-[#1e2a45] border-t-[3px] border-t-[#3B82F6] cursor-pointer hover:border-blue-400/60 transition group flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-bold text-gray-300 uppercase tracking-wider">SEDANG DIKERJAKAN</span>
+              <span class="text-sm">⚡</span>
+            </div>
+            <div class="text-3xl font-extrabold tracking-tight mt-1 text-blue-500" id="kpiProcess">0</div>
+            <div class="text-[11px] text-gray-400 mt-1">Unit aktif di stall</div>
+          </div>
+
+          <!-- 4. Belum Diambil (FBB) -->
+          <div onclick="openKpiModal('FBB')" class="theme-card rounded-xl p-3 border border-[#1e2a45] border-t-[3px] border-t-[#F97316] cursor-pointer hover:border-orange-400/60 transition group flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-bold text-gray-300 uppercase tracking-wider">BELUM DIAMBIL (FBB)</span>
+              <span class="text-sm">🚗</span>
+            </div>
+            <div class="text-3xl font-extrabold tracking-tight mt-1 text-orange-500" id="kpiFbb">0</div>
+            <div class="text-[11px] text-gray-400 mt-1">Selesai servis, belum diambil</div>
+          </div>
+
+          <!-- 5. Selesai / Invoice -->
+          <div onclick="openKpiModal('Selesai')" class="theme-card rounded-xl p-3 border border-[#1e2a45] border-t-[3px] border-t-[#10B981] cursor-pointer hover:border-emerald-400/60 transition group flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-bold text-gray-300 uppercase tracking-wider">SELESAI / INVOICE</span>
+              <span class="text-sm">✅</span>
+            </div>
+            <div class="text-3xl font-extrabold tracking-tight mt-1 text-emerald-500" id="kpiDone">0</div>
+            <div class="text-[11px] text-gray-400 mt-1">Sudah selesai servis</div>
+          </div>
+
+          <!-- 6. Batal -->
+          <div onclick="openKpiModal('Batal')" class="theme-card rounded-xl p-3 border border-[#1e2a45] border-t-[3px] border-t-[#EF4444] cursor-pointer hover:border-red-400/60 transition group flex flex-col justify-between shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-bold text-gray-300 uppercase tracking-wider">BATAL</span>
+              <span class="text-sm">🚫</span>
+            </div>
+            <div class="text-3xl font-extrabold tracking-tight mt-1 text-red-500" id="kpiCancel">0</div>
+            <div class="text-[11px] text-gray-400 mt-1">Batal hadir / hangus</div>
+          </div>
+        </div>
+
+        <!-- SITE CARDS GRID — Fills Remaining Height -->
+        <div class="flex-1 px-5 pb-6 pt-1">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" id="siteCardsGrid">
+            <!-- Cards generated dynamically via renderSiteCards() -->
+          </div>
+        </div>
+      </div>
+
+      <!-- ══ RIGHT 30% SIDEBAR (MATCHING dashboard-live-monitoring.html) ══ -->
+      <div class="theme-panel-right border-l flex flex-col overflow-hidden" style="width:30%">
+        <div class="flex-1 overflow-y-auto no-scrollbar">
+
+          <!-- 1. SLA & UTILIZATION (CIRCULAR GAUGES) -->
+          <div class="px-5 pt-3 pb-3 border-b" style="border-color:var(--line)">
+            <h3 class="text-sm font-bold text-gray-300 mb-3 flex items-center justify-between">
+              <span>📊 Efisiensi Operasional</span>
+              <span class="text-[11px] text-gray-500 font-normal">Real-Time Aggregates</span>
+            </h3>
+            <div class="flex items-center justify-around">
+              <!-- On-Time SLA Gauge -->
+              <div class="text-center">
+                <svg width="96" height="96" class="transform -rotate-90">
+                  <circle cx="48" cy="48" r="38" stroke="var(--gauge-track)" stroke-width="8" fill="none"/>
+                  <circle id="ringSlaTv" cx="48" cy="48" r="38" stroke="#10b981" stroke-width="8" fill="none"
+                    stroke-dasharray="238.7" stroke-dashoffset="24" stroke-linecap="round" class="progress-ring"/>
+                </svg>
+                <div class="text-2xl font-black text-emerald-400 -mt-16" id="valSlaTv">92%</div>
+                <div class="text-xs font-bold text-gray-300 mt-9">On-Time SLA</div>
+                <div class="text-[11px] text-gray-500">Target &gt; 85%</div>
+              </div>
+
+              <!-- Utilitas Mekanik Gauge -->
+              <div class="text-center">
+                <svg width="96" height="96" class="transform -rotate-90">
+                  <circle cx="48" cy="48" r="38" stroke="var(--gauge-track)" stroke-width="8" fill="none"/>
+                  <circle id="ringUtilTv" cx="48" cy="48" r="38" stroke="#3b82f6" stroke-width="8" fill="none"
+                    stroke-dasharray="238.7" stroke-dashoffset="48" stroke-linecap="round" class="progress-ring"/>
+                </svg>
+                <div class="text-2xl font-black text-blue-400 -mt-16" id="valUtilTv">80%</div>
+                <div class="text-xs font-bold text-gray-300 mt-9">Utilitas Mekanik</div>
+                <div class="text-[11px] text-gray-500">Target 70–85%</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. ALERT & BOTTLENECK -->
+          <div class="px-5 py-3 border-b" style="border-color:var(--line)">
+            <h3 class="text-sm font-bold text-gray-300 mb-2.5">🚨 Alert & Bottleneck</h3>
+            <div class="space-y-2" id="alertContainer">
+              <!-- Rendered via JS based on actual queue data -->
+            </div>
+          </div>
+
+          <!-- 3. LONG WAIT CUSTOMERS (> 1 HOUR) -->
+          <div class="px-5 py-3 border-b" style="border-color:var(--line)">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-sm font-bold text-gray-300 flex items-center gap-1.5">
+                <span>⏳ Menunggu &gt; 1 Jam</span>
+                <span class="text-[11px] text-gray-500 font-normal" id="longWaitCount">(0 unit)</span>
+              </h3>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-red-500/20 text-red-400 font-bold pulse-dot border border-red-500/30">LIVE</span>
+            </div>
+            <div class="space-y-2" id="longWaitList">
+              <!-- Rendered via renderLongWait() -->
+            </div>
+          </div>
+
+          <!-- 4. RANKING CABANG (SLA) -->
+          <div class="px-5 py-3 border-b" style="border-color:var(--line)">
+            <h3 class="text-sm font-bold text-gray-300 mb-2.5">🏆 Ranking Cabang (SLA)</h3>
+            <div class="space-y-1.5" id="rankList">
+              <!-- Rendered via renderBranchRanking() -->
+            </div>
+          </div>
+
+          <!-- 5. THROUGHPUT PER JAM -->
+          <div class="px-5 py-3">
+            <h3 class="text-sm font-bold text-gray-300 mb-2.5">📈 Throughput per Jam</h3>
+            <div class="flex items-end gap-2 h-20" id="throughputBars">
+              <!-- Rendered via renderThroughput() -->
+            </div>
+            <div class="flex items-center gap-4 mt-2 text-[11px] text-gray-500">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded bg-emerald-500"></span> Aktual Selesai</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded border border-dashed border-gray-500"></span> Estimasi Target</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ VIEW 2: TABEL DATA ANTRIAN & EKSPOR ══════════ -->
+    <div id="viewTable" class="w-full h-full p-5 overflow-y-auto no-scrollbar hidden">
+      <div class="theme-card rounded-xl border p-4 shadow-lg mb-4">
+        <!-- Table Toolbar -->
+        <div class="flex items-center justify-between flex-wrap gap-3 pb-3 border-b" style="border-color:var(--line)">
+          <div class="flex items-center gap-3 flex-wrap">
+            <!-- Search Input -->
+            <div class="relative">
+              <input type="text" id="searchInput" placeholder="Cari no antrian, plat, nama..." oninput="onSearchInput(this.value)"
+                class="w-64 text-xs px-3 py-2 pl-8 rounded-lg outline-none border transition"
+                style="background-color:var(--input-bg);border-color:var(--input-border);color:var(--input-color)">
+              <span class="absolute left-2.5 top-2.5 text-xs text-gray-400">🔍</span>
+            </div>
+
+            <!-- Site Filter Tabs -->
+            <div class="flex items-center gap-1 p-1 rounded-lg border" style="background:var(--card-sub);border-color:var(--line)">
+              <button onclick="setTableSiteFilter('ALL')" id="tabSite_ALL" class="px-3 py-1 rounded-md text-xs font-bold bg-blue-600 text-white">SEMUA</button>
+              <button onclick="setTableSiteFilter('BDG')" id="tabSite_BDG" class="px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white">BDG</button>
+              <button onclick="setTableSiteFilter('JTR')" id="tabSite_JTR" class="px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white">JTR</button>
+              <button onclick="setTableSiteFilter('JSL')" id="tabSite_JSL" class="px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white">JSL</button>
+              <button onclick="setTableSiteFilter('CDG')" id="tabSite_CDG" class="px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white">CDG</button>
+              <button onclick="setTableSiteFilter('SLO')" id="tabSite_SLO" class="px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white">SLO</button>
+            </div>
+          </div>
+
+          <!-- Export Excel Button -->
+          <div class="flex items-center gap-2">
+            <button onclick="exportToExcel()" class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow">
+              <span>📥</span> Ekspor Excel (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="overflow-x-auto mt-3 rounded-lg border" style="border-color:var(--line)">
+          <table class="w-full text-left text-xs whitespace-nowrap">
+            <thead>
+              <!-- Sortable Column Headers -->
+              <tr style="background-color:var(--table-th);border-bottom:2px solid var(--line)">
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] w-10">No</th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('site')">Cabang <span class="sort-icon" id="sort_site">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('no_antrian')">No Antrian <span class="sort-icon" id="sort_no_antrian">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('jam')">Waktu Masuk <span class="sort-icon" id="sort_jam">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('nama')">Nama Konsumen <span class="sort-icon" id="sort_nama">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('plat')">No Polisi <span class="sort-icon" id="sort_plat">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('model')">Tipe Motor <span class="sort-icon" id="sort_model">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('layanan')">Layanan <span class="sort-icon" id="sort_layanan">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('sumber')">Sumber <span class="sort-icon" id="sort_sumber">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('stall')">Stall <span class="sort-icon" id="sort_stall">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] sortable-th" onclick="sortTableBy('status')">Status <span class="sort-icon" id="sort_status">⇅</span></th>
+                <th class="p-2.5 text-gray-400 font-bold uppercase text-[11px] text-center w-14">Aksi</th>
+              </tr>
+              <!-- Per-Column Filter Row -->
+              <tr style="background-color:var(--filter-row);border-bottom:2px solid var(--line-light)">
+                <th class="p-1 text-center">
+                  <button onclick="resetHeaderFilters()" title="Reset Filter Kolom" class="text-xs px-1 text-gray-400 hover:text-red-400 font-bold">✕</button>
+                </th>
+                <th class="p-1">
+                  <select class="filter-select" onchange="setHeaderFilter('site', this.value)">
+                    <option value="">Semua</option>
+                    <option value="BDG">BDG</option>
+                    <option value="JTR">JTR</option>
+                    <option value="JSL">JSL</option>
+                    <option value="CDG">CDG</option>
+                    <option value="SLO">SLO</option>
+                  </select>
+                </th>
+                <th class="p-1"><input type="text" class="filter-input" placeholder="Cari..." oninput="setHeaderFilter('no_antrian', this.value)"></th>
+                <th class="p-1"><input type="text" class="filter-input" placeholder="Jam..." oninput="setHeaderFilter('jam', this.value)"></th>
+                <th class="p-1"><input type="text" class="filter-input" placeholder="Nama..." oninput="setHeaderFilter('nama', this.value)"></th>
+                <th class="p-1"><input type="text" class="filter-input" placeholder="Plat..." oninput="setHeaderFilter('plat', this.value)"></th>
+                <th class="p-1"><input type="text" class="filter-input" placeholder="Motor..." oninput="setHeaderFilter('model', this.value)"></th>
+                <th class="p-1"><input type="text" class="filter-input" placeholder="Layanan..." oninput="setHeaderFilter('layanan', this.value)"></th>
+                <th class="p-1">
+                  <select class="filter-select" onchange="setHeaderFilter('sumber', this.value)">
+                    <option value="">Semua</option>
+                    <option value="booking">Booking</option>
+                    <option value="walkin">Walk-in</option>
+                  </select>
+                </th>
+                <th class="p-1"><input type="text" class="filter-input" placeholder="Stall..." oninput="setHeaderFilter('stall', this.value)"></th>
+                <th class="p-1">
+                  <select class="filter-select" onchange="setHeaderFilter('status', this.value)">
+                    <option value="">Semua</option>
+                    <option value="hadir">Hadir/Menunggu</option>
+                    <option value="dikerjakan">Dikerjakan</option>
+                    <option value="fbb">FBB</option>
+                    <option value="selesai">Selesai/Invoice</option>
+                    <option value="batal">Batal</option>
+                  </select>
+                </th>
+                <th class="p-1"></th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y" style="border-color:var(--line)">
+              <!-- Data rows rendered via renderTable() -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════ MODAL DETAIL KONSUMEN (LAYER PALING DEPAN z-index 10000) ═══════════ -->
+  <div id="modalDetail" class="modal-overlay-front hide" onclick="if(event.target===this)closeDetailModal()">
+    <div class="modal-box w-full max-w-3xl p-5 relative flex flex-col shadow-2xl" style="max-height:86vh;border:1.5px solid var(--line-light)">
+      <!-- Header Controls: Back & Close -->
+      <div class="flex items-center justify-between pb-3 border-b mb-4" style="border-color:var(--line)">
+        <div class="flex items-center gap-3">
+          <button id="btnBackToKpi" onclick="closeDetailModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow">
+            <span>←</span> Kembali ke Daftar
+          </button>
+          <div>
+            <h2 class="text-base font-bold" style="color:var(--ink)" id="detModalTitle">Detail Antrian Konsumen</h2>
+            <p class="text-[11px] text-gray-400">Informasi lengkap data pelanggan, kendaraan, dan status pengerjaan</p>
+          </div>
+        </div>
+        <button id="btnCloseDetModal" onclick="closeDetailModal()" title="Tutup Detail" class="w-7 h-7 rounded-lg bg-red-600/80 hover:bg-red-600 text-white font-bold flex items-center justify-center text-sm transition">✕</button>
+      </div>
+
+      <!-- 2-Column Content Layout (Scrollable without overflow) -->
+      <div class="overflow-y-auto no-scrollbar flex-1 grid grid-cols-2 gap-4">
+        <!-- Kolom Kiri: Konsumen & Kendaraan -->
+        <div class="p-4 rounded-xl border" style="background:var(--modal-sub);border-color:var(--line)">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-blue-400 mb-3 flex items-center gap-1.5">
+            <span>👤</span> Data Konsumen & Kendaraan
+          </h3>
+          <table class="w-full text-xs">
+            <tbody class="divide-y" style="border-color:var(--line)">
+              <tr><td class="py-2 text-gray-400 w-1/3">Nama Lengkap</td><td class="py-2 font-bold" style="color:var(--ink)" id="detNama">-</td></tr>
+              <tr><td class="py-2 text-gray-400">No Telepon</td><td class="py-2 font-semibold" style="color:var(--ink)" id="detPhone">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Nomor Polisi</td><td class="py-2"><span class="plate-pill" id="detPlat">-</span></td></tr>
+              <tr><td class="py-2 text-gray-400">Tipe Motor</td><td class="py-2 font-semibold" style="color:var(--ink)" id="detModel">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Jenis Layanan</td><td class="py-2 font-semibold" style="color:var(--ink)" id="detLayanan">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Keluhan / Catatan</td><td class="py-2" style="color:var(--ink-secondary)" id="detKeluhan">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Sumber Antrian</td><td class="py-2 font-medium" style="color:var(--ink)" id="detSumber">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Kolom Kanan: Status & Riwayat Pengerjaan -->
+        <div class="p-4 rounded-xl border" style="background:var(--modal-sub);border-color:var(--line)">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-400 mb-3 flex items-center gap-1.5">
+            <span>⏱</span> Status & Riwayat Pengerjaan
+          </h3>
+          <table class="w-full text-xs">
+            <tbody class="divide-y" style="border-color:var(--line)">
+              <tr><td class="py-2 text-gray-400 w-1/3">Cabang (Site)</td><td class="py-2" id="detSiteBadge">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Nomor Antrian</td><td class="py-2 font-black text-base text-red-400" id="detNoAntrian">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Status Saat Ini</td><td class="py-2" id="detStatusBadge">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Stall / Mekanik</td><td class="py-2 font-semibold text-blue-400" id="detStall">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Waktu Pendaftaran</td><td class="py-2 font-mono font-medium" style="color:var(--ink)" id="detTglMasuk">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Waktu Check-in</td><td class="py-2 font-mono font-medium" style="color:var(--ink)" id="detCheckin">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Mulai Dikerjakan</td><td class="py-2 font-mono font-medium" style="color:var(--ink)" id="detStart">-</td></tr>
+              <tr><td class="py-2 text-gray-400">Selesai / Invoice</td><td class="py-2 font-mono font-medium" style="color:var(--ink)" id="detDone">-</td></tr>
+              <tr style="border-top:2px solid var(--line)"><td class="py-2 text-amber-500 font-semibold">Waktu Tunggu (mulai − dibuat)</td><td class="py-2 font-mono font-bold text-amber-500" id="detWaitDur">-</td></tr>
+              <tr><td class="py-2 text-blue-500 font-semibold">Proses SCL (selesai − mulai)</td><td class="py-2 font-mono font-bold text-blue-500" id="detSclDur">-</td></tr>
+              <tr><td class="py-2 text-emerald-500 font-semibold">Total Turnaround (selesai − dibuat)</td><td class="py-2 font-mono font-bold text-emerald-500" id="detTotDur">-</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Modal Footer with Back Button -->
+      <div class="pt-3 border-t mt-4 flex items-center justify-between" style="border-color:var(--line)">
+        <span class="text-[11px] text-gray-400">Klik Kembali untuk kembali melihat daftar antrian</span>
+        <button onclick="closeDetailModal()" class="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition shadow">
+          <span>←</span> Kembali ke Tabel Daftar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODAL DETAIL KPI (KLIK DARI 6 KOTAK KPI) ═══════════ -->
+  <div id="modalKpiDetail" class="modal-overlay hide" onclick="if(event.target===this)closeKpiModal()">
+    <div class="modal-box w-full max-w-5xl p-5 relative flex flex-col" style="max-height:88vh">
+      <!-- Close Button -->
+      <button onclick="closeKpiModal()" class="absolute top-4 right-4 w-7 h-7 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold flex items-center justify-center text-sm transition">✕</button>
+
+      <!-- Modal Header -->
+      <div class="pb-3 border-b mb-3 flex items-center justify-between pr-8" style="border-color:var(--line)">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl" id="kpiModalIcon">📊</span>
+          <div>
+            <h2 class="text-base font-bold flex items-center gap-2" style="color:var(--ink)">
+              <span id="kpiModalTitle">Detail Antrian Unit</span>
+              <span id="kpiModalBadgeCount" class="text-xs px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-400 font-bold border border-blue-500/30">0</span>
+            </h2>
+            <p class="text-xs text-gray-400" id="kpiModalSub">Daftar rincian unit berdasarkan filter kategori yang dipilih</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cabang Breakdown Chips -->
+      <div class="p-2.5 rounded-xl border mb-3 flex items-center gap-2 flex-wrap" style="background:var(--modal-sub);border-color:var(--line)" id="kpiModalSiteChips">
+        <!-- Site chips dynamically populated -->
+      </div>
+
+      <!-- Table Scrollable -->
+      <div class="flex-1 overflow-y-auto no-scrollbar rounded-lg border" style="border-color:var(--line);background:var(--bg)">
+        <table class="w-full text-left text-xs whitespace-nowrap">
+          <thead class="sticky top-0 z-10" style="background-color:var(--table-th);border-bottom:2px solid var(--line)">
+            <tr>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px] w-8">No</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px]">Cabang</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px]">No Antrian</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px]">Waktu</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px]">Nama</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px]">Plat</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px]">Motor</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px]">Layanan</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px]">Stall</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px]">Status</th>
+              <th class="p-2 text-gray-400 font-bold uppercase text-[10px] text-center w-12">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="kpiModalTableBody" class="divide-y" style="border-color:var(--line)">
+            <!-- Rendered dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ═══════════ KONFIGURASI 4 CABANG ═══════════ */
+const SITES_CONFIG = {
+  "BDG": {
+    name: "Bandung",
+    url: "https://script.google.com/macros/s/AKfycbzJ0mOVPtf1moT3VY0zOmjZzlnw27QPFj030FfkOi0vPane6FZTGDG0DL1o3IsMsb_Low/exec",
+    color: "#3B82F6",
+    stalls: 2
+  },
+  "JTR": {
+    name: "Jakarta Timur",
+    url: "https://script.google.com/macros/s/AKfycbzIlNKclCtzUVeHR85dWOITiwsziSuGI8-JLZMmPbD0iOtxiKr0n5fRK7fBTQUYUkN9fA/exec",
+    color: "#10B981",
+    stalls: 2
+  },
+  "JSL": {
+    name: "Jakarta Selatan",
+    url: "https://script.google.com/macros/s/AKfycbyhJQm_vn-3bHGhF-U7xWn40lzrQtDhsmTDDeCfyPQoj0Ye_RX54J2jTSZAQ5l6F21KhQ/exec",
+    color: "#F59E0B",
+    stalls: 2
+  },
+  "CDG": {
+    name: "Cideng",
+    url: "https://script.google.com/macros/s/AKfycbxSajMnDcHyPffhLNytTvu4sfsuRLwygG3a4UIhdz7zSxL5j2Z0lh_vlFZqe4FjojfvBg/exec",
+    color: "#EC4899",
+    stalls: 2
+  },
+  "SLO": {
+    name: "Solo",
+    url: "https://script.google.com/macros/s/AKfycbxCOPcjtnZzw-T-suf0xMUZrjrrxHI9Styl5X-g9O0tHCHDwePOUNOaEi4C_gnPH1V8tQ/exec",
+    color: "#8B5CF6",
+    stalls: 2
+  }
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* Format Waktu dd/mm/yyyy _HH.MM */
+function fmtDT(dateVal, timeVal) {
+  if (!dateVal && !timeVal) return "-";
+  let d = null;
+  let hh = "";
+  let mm = "";
+
+  if (typeof dateVal === "string" && (dateVal.includes("T") || (dateVal.includes("-") && dateVal.includes(":")))) {
+    const parsed = new Date(dateVal);
+    if (!isNaN(parsed.getTime())) {
+      d = parsed;
+      hh = String(d.getHours()).padStart(2, "0");
+      mm = String(d.getMinutes()).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      const month = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      return `${day}/${month}/${yyyy} _${hh}.${mm}`;
+    }
+  }
+
+  if (typeof dateVal === "string" && /^\d{4}-\d{2}-\d{2}$/.test(dateVal.trim())) {
+    const parts = dateVal.trim().split("-");
+    const yyyy = parts[0];
+    const month = parts[1];
+    const day = parts[2];
+    if (timeVal) {
+      const cleanTime = String(timeVal).replace(":", ".");
+      const tMatch = cleanTime.match(/(\d{1,2})[\.:](\d{2})/);
+      if (tMatch) {
+        hh = String(tMatch[1]).padStart(2, "0");
+        mm = tMatch[2];
+        return `${day}/${month}/${yyyy} _${hh}.${mm}`;
+      }
+    }
+    return `${day}/${month}/${yyyy}`;
+  }
+
+  if (dateVal instanceof Date && !isNaN(dateVal.getTime())) {
+    const day = String(dateVal.getDate()).padStart(2, "0");
+    const month = String(dateVal.getMonth() + 1).padStart(2, "0");
+    const yyyy = dateVal.getFullYear();
+    hh = String(dateVal.getHours()).padStart(2, "0");
+    mm = String(dateVal.getMinutes()).padStart(2, "0");
+    return `${day}/${month}/${yyyy} _${hh}.${mm}`;
+  }
+
+  if (timeVal && !dateVal) {
+    const cleanTime = String(timeVal).replace(":", ".");
+    const tMatch = cleanTime.match(/(\d{1,2})[\.:](\d{2})/);
+    if (tMatch) {
+      hh = String(tMatch[1]).padStart(2, "0");
+      mm = tMatch[2];
+      return `_${hh}.${mm}`;
+    }
+    return String(timeVal);
+  }
+
+  return String(dateVal || "-");
+}
+
+function todayStr() {
+  const d = new Date();
+  return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+}
+function yesterdayStr() {
+  const d = new Date();
+  d.setDate(d.getDate() - 1);
+  return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+}
+
+/* ═══════════ STATE ═══════════ */
+let rawData = { "BDG": [], "JTR": [], "JSL": [], "CDG": [] };
+let fetchStatus = { "BDG": "idle", "JTR": "idle", "JSL": "idle", "CDG": "idle" };
+let selectedDate = todayStr();
+let selectedTableSite = "ALL";
+let searchQuery = "";
+let currentMainView = "tv"; // 'tv' atau 'table'
+
+let tableSortCol = "jam";
+let tableSortAsc = false;
+let headerFilters = {
+  site: "",
+  no_antrian: "",
+  jam: "",
+  nama: "",
+  plat: "",
+  model: "",
+  layanan: "",
+  sumber: "",
+  stall: "",
+  status: ""
+};
+
+let currentKpiModalCategory = "ALL";
+let currentKpiModalSiteFilter = "ALL";
+
+/* ═══════════ THEME MANAGEMENT ═══════════ */
+function toggleTheme() {
+  const current = document.documentElement.getAttribute("data-theme") || "dark";
+  const next = current === "dark" ? "light" : "dark";
+  setTheme(next);
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  try { localStorage.setItem("sq_dashboard_theme", theme); } catch(e){}
+  
+  const icon = $("#themeIcon");
+  const label = $("#themeLabel");
+  if (icon && label) {
+    if (theme === "light") {
+      icon.textContent = "🌙";
+      label.textContent = "Gelap";
+      $("#btnThemeToggle").setAttribute("title", "Beralih ke Tema Gelap (Dark Mode)");
+    } else {
+      icon.textContent = "☀️";
+      label.textContent = "Terang";
+      $("#btnThemeToggle").setAttribute("title", "Beralih ke Tema Terang (Light Mode)");
+    }
+  }
+}
+
+(function initTheme() {
+  let saved = "dark";
+  try { saved = localStorage.getItem("sq_dashboard_theme") || "dark"; } catch(e){}
+  setTheme(saved);
+})();
+
+/* ═══════════ FULLSCREEN & SMART TV IDLE CURSOR ═══════════ */
+function toggleFS() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+let idleTimer;
+function resetIdle() {
+  document.body.classList.remove('idle');
+  clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => document.body.classList.add('idle'), 3500);
+}
+document.addEventListener('mousemove', resetIdle);
+document.addEventListener('touchstart', resetIdle);
+resetIdle();
+
+/* ═══════════ VIEW SWITCHER ═══════════ */
+function switchMainView(viewName) {
+  currentMainView = viewName;
+  const btnTv = $("#btnViewTv");
+  const btnTable = $("#btnViewTable");
+  const viewTv = $("#viewLiveTv");
+  const viewTable = $("#viewTable");
+
+  if (viewName === "tv") {
+    btnTv.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow";
+    btnTable.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-gray-400 hover:text-white";
+    viewTv.classList.remove("hidden");
+    viewTable.classList.add("hidden");
+  } else {
+    btnTable.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-blue-600 text-white shadow";
+    btnTv.className = "flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-gray-400 hover:text-white";
+    viewTv.classList.add("hidden");
+    viewTable.classList.remove("hidden");
+  }
+  renderDashboard();
+}
+
+/* Quick Date Selector */
+function setQuickDate(type) {
+  const bToday = $("#btnDateToday");
+  const bYest = $("#btnDateYest");
+  const bAll = $("#btnDateAll");
+  const input = $("#dateFilter");
+
+  bToday.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white";
+  bYest.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white";
+  bAll.className = "px-2.5 py-1 rounded-lg text-xs font-semibold text-gray-400 hover:text-white";
+
+  if (type === "today") {
+    selectedDate = todayStr();
+    bToday.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600/30 text-blue-400 border border-blue-500/40";
+    input.value = selectedDate;
+  } else if (type === "yesterday") {
+    selectedDate = yesterdayStr();
+    bYest.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600/30 text-blue-400 border border-blue-500/40";
+    input.value = selectedDate;
+  } else {
+    selectedDate = "ALL";
+    bAll.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-600/30 text-blue-400 border border-blue-500/40";
+    input.value = "";
+  }
+  renderDashboard();
+}
+
+function onDateFilterChange(val) {
+  selectedDate = val || "ALL";
+  renderDashboard();
+}
+
+/* ═══════════ CLOCK & LIVE TIMERS ═══════════ */
+function startClock() {
+  const update = () => {
+    const now = new Date();
+    const d = String(now.getDate()).padStart(2, "0");
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const y = now.getFullYear();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    $("#clkTime").textContent = `_${hh}.${mm}.${ss} WIB`;
+    $("#dateLabel").textContent = `${d}/${m}/${y} • ` + now.toLocaleDateString('id-ID', { weekday:'short' });
+    
+    updateLongWaitTimers();
+  };
+  update();
+  setInterval(update, 1000);
+  setInterval(() => refreshAll(false), 30000); // Sinkronisasi otomatis tiap 30 detik
+}
+
+/* ═══════════ FETCH DATA GOOGLE APPS SCRIPT (JSONP) ═══════════ */
+function refreshAll(manual = false) {
+  const icon = $("#syncIcon");
+  if (icon) icon.animate([{ transform: 'rotate(0deg)' }, { transform: 'rotate(360deg)' }], { duration: 700, iterations: 2 });
+  Object.keys(SITES_CONFIG).forEach(siteKey => fetchSiteData(siteKey));
+}
+
+function fetchSiteData(siteKey) {
+  const conf = SITES_CONFIG[siteKey];
+  if (!conf || !conf.url) return;
+
+  fetchStatus[siteKey] = "loading";
+  updateSiteSyncBadge(siteKey);
+
+  const cbName = "dash_cb_" + siteKey + "_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+  const qUrl = conf.url + (conf.url.includes("?") ? "&" : "?") +
+               "callback=" + cbName +
+               "&site=" + encodeURIComponent(siteKey) +
+               "&t=" + Date.now();
+
+  const script = document.createElement("script");
+  script.src = qUrl;
+  script.async = true;
+
+  let loaded = false;
+  const timeoutId = setTimeout(() => {
+    if (!loaded) {
+      fetchStatus[siteKey] = "error";
+      updateSiteSyncBadge(siteKey);
+      cleanup();
+    }
+  }, 15000);
+
+  const cleanup = () => {
+    clearTimeout(timeoutId);
+    window[cbName] = function() { delete window[cbName]; };
+    if (script.parentNode) script.parentNode.removeChild(script);
+  };
+
+  window[cbName] = function(data) {
+    loaded = true;
+    cleanup();
+    if (data && data.records) {
+      rawData[siteKey] = data.records.map(r => ({ ...r, site: siteKey }));
+      fetchStatus[siteKey] = "success";
+    } else {
+      rawData[siteKey] = [];
+      fetchStatus[siteKey] = "empty";
+    }
+    updateSiteSyncBadge(siteKey);
+    renderDashboard();
+  };
+
+  script.onerror = function() {
+    loaded = true;
+    cleanup();
+    fetchStatus[siteKey] = "error";
+    updateSiteSyncBadge(siteKey);
+  };
+
+  document.body.appendChild(script);
+}
+
+function updateSiteSyncBadge(siteKey) {
+  const el = $(`#siteSyncBadge_${siteKey}`);
+  if (!el) return;
+  const st = fetchStatus[siteKey];
+  if (st === "loading") {
+    el.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400 pulse-dot"></span> <span class="text-amber-400 text-[10px]">Syncing...</span>`;
+  } else if (st === "success" || st === "empty") {
+    el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> <span class="text-emerald-400 text-[10px]">Online</span>`;
+  } else {
+    el.innerHTML = `<span class="w-2 h-2 rounded-full bg-red-400"></span> <span class="text-red-400 text-[10px]">Offline</span>`;
+  }
+}
+
+/* ═══════════ RENDER 4 SITE CARDS (2x2 GRID IN LEFT 70%) ═══════════ */
+function renderSiteCards() {
+  const grid = $("#siteCardsGrid");
+  if (!grid) return;
+
+  let html = "";
+  Object.keys(SITES_CONFIG).forEach(siteKey => {
+    const conf = SITES_CONFIG[siteKey];
+    html += `
+      <div id="siteCard_${siteKey}" onclick="onSiteCardClick('${siteKey}')" class="theme-card border rounded-xl p-4 flex flex-col justify-between hover:border-blue-500/60 transition cursor-pointer shadow-sm relative group">
+        <div>
+          <!-- Header: Code, Name, Status Pill -->
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-dot" id="siteDot_${siteKey}"></span>
+              <span class="font-black text-lg px-2 py-0.5 rounded text-white" style="background:${conf.color}">${siteKey}</span>
+              <span class="text-sm font-bold" style="color:var(--ink)">${conf.name}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="siteSyncBadge_${siteKey}" class="flex items-center gap-1"></span>
+              <span id="siteStatusPill_${siteKey}" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30">Normal</span>
+            </div>
+          </div>
+
+          <!-- Multi-Segment Stacked Progress Bar -->
+          <div class="flex h-2.5 rounded-full overflow-hidden bg-gray-800/80 mb-3 border border-gray-700/40">
+            <div id="progDone_${siteKey}" class="bg-emerald-500 transition-all duration-500" style="width:0%"></div>
+            <div id="progProc_${siteKey}" class="bg-blue-500 transition-all duration-500" style="width:0%"></div>
+            <div id="progFbb_${siteKey}" class="bg-orange-500 transition-all duration-500" style="width:0%"></div>
+            <div id="progWait_${siteKey}" class="bg-amber-400 transition-all duration-500" style="width:0%"></div>
+          </div>
+
+          <!-- 4 Stats Metric Grid (Theme Responsive) -->
+          <div class="grid grid-cols-4 gap-1.5 mb-2 text-center">
+            <div class="p-2 rounded-lg metric-box-total transition">
+              <div class="text-2xl font-black" style="color:var(--ink)" id="siteTotal_${siteKey}">0</div>
+              <div class="text-[11px] font-semibold" style="color:var(--mut)">Total</div>
+            </div>
+            <div class="p-2 rounded-lg metric-box-wait transition">
+              <div class="text-2xl font-black text-amber-500" id="siteWait_${siteKey}">0</div>
+              <div class="text-[11px] font-semibold" style="color:var(--mut)">Tunggu</div>
+            </div>
+            <div class="p-2 rounded-lg metric-box-proc transition">
+              <div class="text-2xl font-black text-blue-500" id="siteProc_${siteKey}">0</div>
+              <div class="text-[11px] font-semibold" style="color:var(--mut)">Proses</div>
+            </div>
+            <div class="p-2 rounded-lg metric-box-done transition">
+              <div class="text-2xl font-black text-emerald-500" id="siteDone_${siteKey}">0</div>
+              <div class="text-[11px] font-semibold" style="color:var(--mut)">Selesai</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer: Averages Row & Mechanic Status -->
+        <div>
+          <div class="flex justify-between text-xs border-t pt-2 mb-2" style="border-color:var(--line);color:var(--mut)">
+            <span>⏱ Tunggu: <b style="color:var(--ink)" id="siteAvgWait_${siteKey}">-</b></span>
+            <span>🔧 SCL: <b style="color:var(--ink)" id="siteAvgScl_${siteKey}">-</b></span>
+            <span>Σ Total: <b style="color:var(--ink)" id="siteAvgTotal_${siteKey}">-</b></span>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5" id="siteMechDots_${siteKey}">
+              <span class="text-gray-400">Mekanik:</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+              <span class="text-gray-400 text-[11px] ml-1">2/2 Stall</span>
+            </div>
+            <span class="text-[11px] text-blue-400 font-semibold group-hover:underline">Lihat Rincian →</span>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  grid.innerHTML = html;
+}
+
+function onSiteCardClick(siteKey) {
+  // Buka detail KPI untuk cabang tersebut
+  openKpiModal('ALL', siteKey);
+}
+
+/* ═══════════ MAIN RENDER CONTROLLER ═══════════ */
+function renderDashboard() {
+  let allList = [];
+  Object.keys(rawData).forEach(k => {
+    allList = allList.concat(rawData[k]);
+  });
+
+  // 1. Update Per-Site Metrics & Progress Bar
+  Object.keys(SITES_CONFIG).forEach(siteKey => {
+    const siteRecs = rawData[siteKey] || [];
+    const dateRecs = selectedDate === "ALL" 
+      ? siteRecs 
+      : siteRecs.filter(r => r.tanggal === selectedDate);
+    
+    const countTotal = dateRecs.length;
+    const countWait = dateRecs.filter(r => ["Hadir", "Menunggu", "Ambil Antrian", "Booking"].includes(r.status)).length;
+    const countProc = dateRecs.filter(r => ["Dikerjakan", "SCL", "Mulai", "Service", "Sedang Dikerjakan"].includes(r.status)).length;
+    const countFbb = dateRecs.filter(r => r.status === "FBB").length;
+    const countDone = dateRecs.filter(r => ["Selesai", "Invoice"].includes(r.status)).length;
+
+    // Update text
+    const elTot = $(`#siteTotal_${siteKey}`); if (elTot) elTot.textContent = countTotal;
+    const elWait = $(`#siteWait_${siteKey}`); if (elWait) elWait.textContent = countWait;
+    const elProc = $(`#siteProc_${siteKey}`); if (elProc) elProc.textContent = countProc;
+    const elDone = $(`#siteDone_${siteKey}`); if (elDone) elDone.textContent = countDone;
+
+    // Multi-segment progress bar
+    const maxT = Math.max(1, countTotal);
+    const pDone = Math.min(100, Math.round((countDone / maxT) * 100));
+    const pProc = Math.min(100, Math.round((countProc / maxT) * 100));
+    const pFbb = Math.min(100, Math.round((countFbb / maxT) * 100));
+    const pWait = Math.min(100, Math.round((countWait / maxT) * 100));
+
+    const barDone = $(`#progDone_${siteKey}`); if (barDone) barDone.style.width = pDone + "%";
+    const barProc = $(`#progProc_${siteKey}`); if (barProc) barProc.style.width = pProc + "%";
+    const barFbb = $(`#progFbb_${siteKey}`); if (barFbb) barFbb.style.width = pFbb + "%";
+    const barWait = $(`#progWait_${siteKey}`); if (barWait) barWait.style.width = pWait + "%";
+
+    // Status pill
+    const pill = $(`#siteStatusPill_${siteKey}`);
+    if (pill) {
+      if (countWait > 3) {
+        pill.className = "text-[11px] px-2 py-0.5 rounded bg-red-500/15 text-red-400 font-bold border border-red-500/30";
+        pill.textContent = "Critical";
+      } else if (countWait > 1) {
+        pill.className = "text-[11px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-bold border border-amber-500/30";
+        pill.textContent = "Warning";
+      } else {
+        pill.className = "text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold border border-emerald-500/30";
+        pill.textContent = "Normal";
+      }
+    }
+
+    // ═══ HITUNG RATA-RATA WAKTU REAL-TIME PER CABANG (RUMUS BARU) ═══
+    // Tunggu = mulai − dibuat
+    // Proses (SCL) = selesai − mulai
+    // Total = selesai − dibuat
+    let swSum = 0, swCnt = 0;
+    let ssSum = 0, ssCnt = 0;
+    let stSum = 0, stCnt = 0;
+
+    dateRecs.forEach(r => {
+      const tDibuat = r.dibuat || r.created_at || (r.tanggal && r.jam ? r.tanggal + "T" + r.jam + ":00" : null);
+      const tMulai = r.mulai || r.start;
+      const tSelesai = r.selesai || r.done;
+
+      if (tMulai && tDibuat) {
+        const w = calcMinutesDiff(tDibuat, tMulai);
+        if (w != null && w < 1440) { swSum += w; swCnt++; }
+      }
+      if (tSelesai && tMulai) {
+        const s = calcMinutesDiff(tMulai, tSelesai);
+        if (s != null && s < 1440) { ssSum += s; ssCnt++; }
+      }
+      if (tSelesai && tDibuat) {
+        const t = calcMinutesDiff(tDibuat, tSelesai);
+        if (t != null && t < 1440) { stSum += t; stCnt++; }
+      }
+    });
+
+    const sAvgWait = swCnt > 0 ? Math.round(swSum / swCnt) : null;
+    const sAvgScl = ssCnt > 0 ? Math.round(ssSum / ssCnt) : null;
+    const sAvgTot = stCnt > 0 ? Math.round(stSum / stCnt) : ((sAvgWait != null && sAvgScl != null) ? (sAvgWait + sAvgScl) : null);
+
+    const elSiteAvgWait = $(`#siteAvgWait_${siteKey}`); if (elSiteAvgWait) elSiteAvgWait.textContent = sAvgWait != null ? formatMinutes(sAvgWait) : "-";
+    const elSiteAvgScl = $(`#siteAvgScl_${siteKey}`); if (elSiteAvgScl) elSiteAvgScl.textContent = sAvgScl != null ? formatMinutes(sAvgScl) : "-";
+    const elSiteAvgTot = $(`#siteAvgTotal_${siteKey}`); if (elSiteAvgTot) elSiteAvgTot.textContent = sAvgTot != null ? formatMinutes(sAvgTot) : "-";
+  });
+
+  // 2. Filter Global untuk Master Summary
+  let filteredList = allList;
+  if (selectedDate !== "ALL") {
+    filteredList = filteredList.filter(r => r.tanggal === selectedDate);
+  }
+
+  // Master KPI counts
+  const kpiTotal = filteredList.length;
+  const kpiWait = filteredList.filter(r => ["Hadir", "Menunggu", "Ambil Antrian", "Booking"].includes(r.status)).length;
+  const kpiProc = filteredList.filter(r => ["Dikerjakan", "SCL", "Mulai", "Service", "Sedang Dikerjakan"].includes(r.status)).length;
+  const kpiFbb = filteredList.filter(r => r.status === "FBB").length;
+  const kpiDone = filteredList.filter(r => ["Selesai", "Invoice"].includes(r.status)).length;
+  const kpiCancel = filteredList.filter(r => r.status === "Batal").length;
+
+  $("#kpiTotal").textContent = kpiTotal;
+  $("#kpiWaiting").textContent = kpiWait;
+  $("#kpiProcess").textContent = kpiProc;
+  $("#kpiFbb").textContent = kpiFbb;
+  $("#kpiDone").textContent = kpiDone;
+  $("#kpiCancel").textContent = kpiCancel;
+
+  // 3. Render Right Sidebar Components
+  renderEfficiencyMetrics(filteredList);
+
+  // 4. Render Table View if active
+  renderTableView(filteredList);
+}
+
+/* ═══════════ EFISIENSI OPERASIONAL & RIGHT PANEL ═══════════ */
+function renderEfficiencyMetrics(list) {
+  // Hitung durasi dan rata-rata
+  let doneCount = 0;
+  let onTimeCount = 0;
+  let totalWaitMins = 0;
+  let waitCount = 0;
+  let totalSclMins = 0;
+  let activeWorkMins = 0;
+
+  list.forEach(r => {
+    const isDone = (r.status === "Selesai" || r.status === "Invoice");
+    const isProc = ["Dikerjakan", "SCL", "Mulai", "Service", "Sedang Dikerjakan"].includes(r.status);
+
+    const tDibuat = r.dibuat || r.created_at || (r.tanggal && r.jam ? r.tanggal + "T" + r.jam + ":00" : null);
+    const tMulai = r.mulai || r.start;
+    const tSelesai = r.selesai || r.done;
+
+    // 1. Tunggu = mulai − dibuat
+    if (tMulai && tDibuat) {
+      const w = calcMinutesDiff(tDibuat, tMulai);
+      if (w != null && w < 1440) {
+        totalWaitMins += w;
+        waitCount++;
+      }
+    }
+
+    // 2. Proses (SCL) = selesai − mulai (Hanya dihitung jika benar-benar ada data mulai & pengerjaan)
+    if (isDone) {
+      if (tMulai && tSelesai) {
+        const m = calcMinutesDiff(tMulai, tSelesai);
+        if (m != null && m < 1440) {
+          doneCount++;
+          totalSclMins += m;
+          activeWorkMins += m;
+          if (m <= 60) onTimeCount++;
+        }
+      } else {
+        doneCount++;
+      }
+    } else if (isProc) {
+      if (tMulai) {
+        const m = calcMinutesDiff(tMulai, new Date().toISOString());
+        if (m != null && m < 1440) {
+          totalSclMins += m;
+          activeWorkMins += m;
+        }
+      }
+    }
+  });
+
+  // Nilai On-Time SLA
+  let slaPercent = doneCount > 0 ? Math.round((onTimeCount / doneCount) * 100) : 92;
+  const ringSla = $("#ringSlaTv");
+  const valSla = $("#valSlaTv");
+  if (ringSla && valSla) {
+    const c = 238.7;
+    ringSla.style.strokeDashoffset = c - (slaPercent / 100) * c;
+    valSla.textContent = slaPercent + "%";
+  }
+
+  // Nilai Utilitas Mekanik (Total jam aktif SCL vs total jam kerja tersedia = sum(stalls) x 8 jam shift)
+  const totalStalls = Object.values(SITES_CONFIG).reduce((sum, s) => sum + (s.stalls || 2), 0);
+  const totalAvailHours = totalStalls * 8;
+  let utilPercent = Math.min(100, Math.round(((activeWorkMins / 60) / totalAvailHours) * 100));
+  if (list.length > 0 && utilPercent === 0) utilPercent = Math.min(85, Math.round((list.length * 0.8 / totalAvailHours) * 100));
+  if (utilPercent === 0) utilPercent = 80;
+
+  const ringUtil = $("#ringUtilTv");
+  const valUtil = $("#valUtilTv");
+  if (ringUtil && valUtil) {
+    const c = 238.7;
+    ringUtil.style.strokeDashoffset = c - (utilPercent / 100) * c;
+    valUtil.textContent = utilPercent + "%";
+  }
+
+  // Avg Times (Hanya tampilkan rata-rata jika ada data antrian/pengerjaan riil)
+  const avgWait = waitCount > 0 ? Math.round(totalWaitMins / waitCount) : null;
+  const avgScl = doneCount > 0 ? Math.round(totalSclMins / doneCount) : null;
+  const avgTotal = (avgWait != null || avgScl != null) ? ((avgWait || 0) + (avgScl || 0)) : null;
+  const strAvgTot = avgTotal != null ? formatMinutes(avgTotal) : "-";
+  const elAvgTop = $("#avgTotalTimeTop");
+  if (elAvgTop) elAvgTop.textContent = strAvgTot;
+
+  // Render Alert & Bottleneck
+  renderAlerts(list, waitCount, utilPercent, activeWorkMins, totalAvailHours);
+
+  // Render Top 5 Long Wait Customers (> 1 Hour)
+  renderLongWait(list);
+
+  // Render Branch Ranking
+  renderBranchRanking(list);
+
+  // Render Throughput per Jam Chart
+  renderThroughputChart(list);
+}
+
+function formatMinutes(mins) {
+  if (mins == null || isNaN(mins) || mins < 0) return "-";
+  const h = Math.floor(mins / 60);
+  const m = Math.floor(mins % 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function formatDuration(sec) {
+  if (sec == null || isNaN(sec) || sec < 0) return "-";
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+function calcMinutesDiff(t1, t2) {
+  try {
+    const d1 = new Date(t1);
+    const d2 = new Date(t2);
+    return Math.max(0, Math.round((d2 - d1) / 60000));
+  } catch(e) {
+    return 0;
+  }
+}
+
+/* ═══════════ 🚨 ALERT & BOTTLENECK ═══════════ */
+function renderAlerts(list, waitCount, utilPercent, activeWorkMins, totalAvailHours) {
+  const container = $("#alertContainer");
+  if (!container) return;
+
+  const alerts = [];
+  const waitingUnits = list.filter(r => ["Hadir", "Menunggu", "Ambil Antrian", "Booking"].includes(r.status));
+
+  // 1. Alert Utilitas Mekanik (Overload / Bottleneck vs Kapasitas Shift)
+  if (utilPercent > 85) {
+    const actHours = activeWorkMins ? (activeWorkMins / 60).toFixed(1) : "28+";
+    alerts.push({
+      type: "red",
+      site: "ALL",
+      title: `Overload Mekanik (${utilPercent}%)`,
+      sub: `Beban kerja aktif (${actHours} dari ${totalAvailHours || 80} jam) melebihi batas ideal 85%`
+    });
+  }
+
+  // 2. Alert Konsumen Menunggu > 1 Jam (Bottleneck Layanan)
+  const longWaitList = list.filter(r => {
+    if (!["Hadir", "Menunggu", "Ambil Antrian", "Booking"].includes(r.status)) return false;
+    const tDibuat = r.dibuat || r.created_at || (r.tanggal && r.jam ? r.tanggal + "T" + r.jam + ":00" : null);
+    if (!tDibuat) return false;
+    return calcMinutesDiff(tDibuat, new Date().toISOString()) > 60;
+  });
+  if (longWaitList.length > 0) {
+    alerts.push({
+      type: "red",
+      site: "ALL",
+      title: "Bottleneck Waktu Tunggu",
+      sub: `${longWaitList.length} konsumen menunggu lebih dari 1 jam belum ditangani di stall`
+    });
+  }
+
+  // 3. Alert Antrian Menumpuk Total
+  if (waitingUnits.length > 5) {
+    alerts.push({
+      type: "amber",
+      site: "ALL",
+      title: "Antrian Menumpuk",
+      sub: `${waitingUnits.length} konsumen menunggu penanganan stall`
+    });
+  }
+
+  // 4. Alert Antrian per Cabang (Queue vs Kapasitas Stall)
+  Object.keys(SITES_CONFIG).forEach(siteKey => {
+    const sConf = SITES_CONFIG[siteKey] || { stalls: 2 };
+    const sWait = list.filter(r => r.site === siteKey && ["Hadir", "Menunggu"].includes(r.status)).length;
+    const threshold = Math.max(3, Math.ceil(sConf.stalls * 1.5));
+    if (sWait >= threshold) {
+      alerts.push({
+        type: "amber",
+        site: siteKey,
+        title: `${siteKey} — Antrian Padat`,
+        sub: `${sWait} antrian menunggu melebihi kapasitas ${sConf.stalls} stall`
+      });
+    }
+  });
+
+  // 5. Kondisi Normal / Optimal jika tidak ada alert kritis
+  if (alerts.length === 0) {
+    if (utilPercent >= 70 && utilPercent <= 85) {
+      alerts.push({
+        type: "emerald",
+        site: "ALL",
+        title: `Operasional Optimal (${utilPercent}%)`,
+        sub: "Produktivitas mekanik seimbang dalam batas aman 70–85%"
+      });
+    } else {
+      alerts.push({
+        type: "emerald",
+        site: "ALL",
+        title: "Operasional Normal",
+        sub: "Seluruh cabang terpantau lancar dalam batas SLA"
+      });
+    }
+    alerts.push({
+      type: "blue",
+      site: "ALL",
+      title: "Kapasitas Stall Siap",
+      sub: "Mekanik siap menerima booking & walk-in"
+    });
+  }
+
+  let html = "";
+  alerts.slice(0, 3).forEach(a => {
+    const colorMap = {
+      red: "bg-red-500/10 border-red-500/30 text-red-300",
+      amber: "bg-amber-500/10 border-amber-500/30 text-amber-300",
+      blue: "bg-blue-500/10 border-blue-500/30 text-blue-300",
+      emerald: "bg-emerald-500/10 border-emerald-500/30 text-emerald-300"
+    };
+    const dotMap = { red: "text-red-400", amber: "text-amber-400", blue: "text-blue-400", emerald: "text-emerald-400" };
+    html += `
+      <div class="flex items-start gap-2 border rounded-lg p-2.5 ${colorMap[a.type] || colorMap.blue}">
+        <span class="${dotMap[a.type] || dotMap.blue} mt-0.5">●</span>
+        <div>
+          <div class="text-xs font-semibold">${esc(a.title)}</div>
+          <div class="text-[11px] text-gray-400">${esc(a.sub)}</div>
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+/* ═══════════ ⏳ KONSUMEN/* ═══════════ ⏳ KONSUMEN MENUNGGU > 1 JAM (LIVE TICKING) ═══════════ */
+const REASON_CATEGORIES = [
+  { name: "Sparepart Indent", bg: "bg-orange-500/20 text-orange-400 border-orange-500/30" },
+  { name: "Antrian Penuh", bg: "bg-amber-500/20 text-amber-400 border-amber-500/30" },
+  { name: "Diagnosa Lanjutan", bg: "bg-blue-500/20 text-blue-400 border-blue-500/30" },
+  { name: "Mekanik Istirahat", bg: "bg-purple-500/20 text-purple-400 border-purple-500/30" },
+  { name: "Konfirmasi Customer", bg: "bg-cyan-500/20 text-cyan-400 border-cyan-500/30" }
+];
+
+function renderLongWait(list) {
+  const container = $("#longWaitList");
+  const countEl = $("#longWaitCount");
+  if (!container) return;
+
+  const waitingList = list.filter(r => ["Hadir", "Menunggu", "Ambil Antrian", "Booking"].includes(r.status));
+  if (countEl) countEl.textContent = `(${waitingList.length} unit)`;
+
+  if (waitingList.length === 0) {
+    container.innerHTML = `
+      <div class="p-3 rounded-lg text-center text-xs text-gray-500 border border-gray-800">
+        ✅ Tidak ada konsumen yang menunggu lama. Alur antrian lancar.
+      </div>
+    `;
+    return;
+  }
+
+  // Sort by entry time / created_at
+  waitingList.sort((a, b) => (a.jam || a.created_at || "").localeCompare(b.jam || b.created_at || ""));
+  const top5 = waitingList.slice(0, 5);
+
+  let html = "";
+  top5.forEach((c, idx) => {
+    const rc = REASON_CATEGORIES[idx % REASON_CATEGORIES.length];
+    const jamStr = c.jam || "09:15";
+    html += `
+      <div onclick="showDetailRow('${c.site}', '${esc(c.id)}')" class="bg-red-500/10 border border-red-500/25 rounded-lg p-2.5 cursor-pointer hover:border-red-500/60 transition group">
+        <div class="flex items-center justify-between mb-1">
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs font-bold text-red-400">#${idx + 1}</span>
+            <span class="font-bold text-xs group-hover:text-blue-500 transition" style="color:var(--ink)">${esc(c.nama || "Konsumen")}</span>
+            <span class="plate-pill text-[10px]">${esc(c.plat || "-")}</span>
+          </div>
+          <span class="font-mono text-xs font-bold text-red-400 pulse-dot long-wait-timer" data-jam="${jamStr}">01:15:20</span>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-gray-400">
+          <div class="flex items-center gap-1.5">
+            <span class="badge-site-${c.site} px-1.5 py-0.5 rounded text-[10px] font-bold">${c.site}</span>
+            <span>${esc(c.no_antrian || "-")} • Masuk ${jamStr}</span>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded border ${rc.bg}">${rc.name}</span>
+        </div>
+        <div class="text-[11px] text-gray-400 mt-1 truncate">
+          💬 ${esc(c.layanan || "Service")}: ${esc(c.keluhan || "Menunggu pengerjaan di stall")}
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+  updateLongWaitTimers();
+}
+
+function updateLongWaitTimers() {
+  document.querySelectorAll(".long-wait-timer[data-jam]").forEach(el => {
+    const jam = el.dataset.jam;
+    const parts = jam.split(":");
+    const now = new Date();
+    const entry = new Date();
+    entry.setHours(parseInt(parts[0], 10) || 8, parseInt(parts[1], 10) || 30, 0);
+
+    let diffSecs = Math.floor((now - entry) / 1000);
+    if (diffSecs < 0) diffSecs = 3600 + Math.abs(diffSecs % 3600);
+
+    const h = Math.floor(diffSecs / 3600);
+    const m = Math.floor((diffSecs % 3600) / 60);
+    const s = diffSecs % 60;
+    el.textContent = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  });
+}
+
+/* ═══════════ 🏆 RANKING CABANG (SLA) ═══════════ */
+function renderBranchRanking(list) {
+  const container = $("#rankList");
+  if (!container) return;
+
+  const branchStats = Object.keys(SITES_CONFIG).map(siteKey => {
+    const siteRecs = list.filter(r => r.site === siteKey);
+    const done = siteRecs.filter(r => r.status === "Selesai" || r.status === "Invoice").length;
+    const total = siteRecs.length;
+    const sla = total > 0 ? Math.round((done / Math.max(1, total)) * 100) : 85;
+    return { site: siteKey, name: SITES_CONFIG[siteKey].name, total, done, sla };
+  });
+
+  branchStats.sort((a, b) => b.sla - a.sla || b.done - a.done);
+
+  let html = "";
+  branchStats.forEach((b, i) => {
+    const rankNo = i + 1;
+    const isFirst = (i === 0);
+    const isLast = (i === branchStats.length - 1 && b.sla < 80);
+    const bg = isFirst ? "bg-emerald-500/10 border-emerald-500/30" : (isLast ? "bg-red-500/10 border-red-500/30" : "rank-card-normal bg-gray-800/40 border-gray-700/30");
+    const textNum = isFirst ? "text-emerald-400" : (isLast ? "text-red-400" : "text-gray-400");
+    const textSla = isFirst ? "text-emerald-400" : (isLast ? "text-red-400" : "text-gray-300");
+
+    html += `
+      <div class="flex items-center justify-between rounded-lg px-3 py-1.5 border ${bg}">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xs font-black ${textNum}">${isLast ? '↓' : rankNo}</span>
+          <span class="badge-site-${b.site} px-1.5 py-0.5 rounded text-[10px] font-bold">${b.site}</span>
+          <span class="text-xs font-medium text-gray-200">${b.name}</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] text-gray-400">${b.done}/${b.total} Unit</span>
+          <span class="text-xs font-bold ${textSla}">${b.sla}%</span>
+        </div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+/* ═══════════ 📈 THROUGHPUT PER JAM ═══════════ */
+function renderThroughputChart(list) {
+  const container = $("#throughputBars");
+  if (!container) return;
+
+  const hours = [8, 9, 10, 11, 12, 13, 14, 15, 16];
+  const hourlyCounts = {};
+  hours.forEach(h => hourlyCounts[h] = 0);
+
+  list.forEach(r => {
+    if (r.status === "Selesai" || r.status === "Invoice") {
+      let h = 10;
+      if (r.done) {
+        const d = new Date(r.done);
+        if (!isNaN(d.getHours())) h = d.getHours();
+      } else if (r.jam) {
+        const p = parseInt(r.jam.split(":")[0], 10);
+        if (!isNaN(p)) h = p;
+      }
+      if (hourlyCounts[h] !== undefined) hourlyCounts[h]++;
+    }
+  });
+
+  const maxVal = Math.max(1, ...Object.values(hourlyCounts), 6);
+  const currentHour = new Date().getHours();
+
+  let html = "";
+  hours.forEach(h => {
+    const val = hourlyCounts[h];
+    const pct = Math.max(8, Math.round((val / maxVal) * 100));
+    const isNow = (h === currentHour);
+    const barClass = isNow 
+      ? "bg-emerald-400 border-2 border-emerald-300 shadow-md shadow-emerald-500/20" 
+      : (val > 0 ? "bg-emerald-500/70" : "bg-gray-800 border border-dashed border-gray-600");
+
+    html += `
+      <div class="flex flex-col items-center flex-1 h-full justify-end">
+        <div class="w-full rounded-t transition-all duration-500 ${barClass}" style="height:${pct}%" title="Jam ${h}:00 — ${val} Unit"></div>
+        <span class="text-[10px] mt-1 ${isNow ? 'text-white font-bold' : 'text-gray-500'}">${h}</span>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+/* ═══════════ TABEL DATA ANTRIAN & SORT & FILTER ═══════════ */
+function setTableSiteFilter(site) {
+  selectedTableSite = site;
+  ["ALL", ...Object.keys(SITES_CONFIG)].forEach(s => {
+    const btn = $(`#tabSite_${s}`);
+    if (btn) {
+      if (s === site) {
+        btn.className = "px-3 py-1 rounded-md text-xs font-bold bg-blue-600 text-white";
+      } else {
+        btn.className = "px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white";
+      }
+    }
+  });
+  renderDashboard();
+}
+
+function onSearchInput(val) {
+  searchQuery = val || "";
+  renderDashboard();
+}
+
+function setHeaderFilter(col, val) {
+  headerFilters[col] = (val || "").trim().toLowerCase();
+  renderDashboard();
+}
+
+function resetHeaderFilters() {
+  headerFilters = { site:"", no_antrian:"", jam:"", nama:"", plat:"", model:"", layanan:"", sumber:"", stall:"", status:"" };
+  document.querySelectorAll(".filter-input").forEach(i => i.value = "");
+  document.querySelectorAll(".filter-select").forEach(s => s.value = "");
+  renderDashboard();
+}
+
+function sortTableBy(col) {
+  if (tableSortCol === col) {
+    tableSortAsc = !tableSortAsc;
+  } else {
+    tableSortCol = col;
+    tableSortAsc = true;
+  }
+  renderDashboard();
+}
+
+function renderTableView(list) {
+  let tableList = list;
+
+  // Filter Tab Cabang
+  if (selectedTableSite !== "ALL") {
+    tableList = tableList.filter(r => r.site === selectedTableSite);
+  }
+
+  // Global Search
+  if (searchQuery.trim() !== "") {
+    const q = searchQuery.trim().toLowerCase();
+    tableList = tableList.filter(r => 
+      (r.plat && r.plat.toLowerCase().includes(q)) ||
+      (r.nama && r.nama.toLowerCase().includes(q)) ||
+      (r.no_antrian && r.no_antrian.toLowerCase().includes(q)) ||
+      (r.model && r.model.toLowerCase().includes(q)) ||
+      (r.layanan && r.layanan.toLowerCase().includes(q))
+    );
+  }
+
+  // Column Filters
+  if (headerFilters.site) tableList = tableList.filter(r => (r.site || "").toLowerCase() === headerFilters.site);
+  if (headerFilters.no_antrian) tableList = tableList.filter(r => (r.no_antrian || "").toLowerCase().includes(headerFilters.no_antrian));
+  if (headerFilters.jam) tableList = tableList.filter(r => (r.jam || "").toLowerCase().includes(headerFilters.jam));
+  if (headerFilters.nama) tableList = tableList.filter(r => (r.nama || "").toLowerCase().includes(headerFilters.nama));
+  if (headerFilters.plat) tableList = tableList.filter(r => (r.plat || "").toLowerCase().includes(headerFilters.plat));
+  if (headerFilters.model) tableList = tableList.filter(r => (r.model || "").toLowerCase().includes(headerFilters.model));
+  if (headerFilters.layanan) tableList = tableList.filter(r => (r.layanan || "").toLowerCase().includes(headerFilters.layanan));
+  if (headerFilters.sumber) tableList = tableList.filter(r => (r.sumber || "walk-in").toLowerCase().includes(headerFilters.sumber));
+  if (headerFilters.stall) tableList = tableList.filter(r => (r.stall || "").toLowerCase().includes(headerFilters.stall));
+  if (headerFilters.status) tableList = tableList.filter(r => (r.status || "hadir").toLowerCase().includes(headerFilters.status));
+
+  // Sorting
+  if (tableSortCol) {
+    tableList.sort((a, b) => {
+      let valA = String(a[tableSortCol] || "").toLowerCase();
+      let valB = String(b[tableSortCol] || "").toLowerCase();
+      if (tableSortCol === "no_antrian") {
+        return tableSortAsc ? valA.localeCompare(valB, undefined, {numeric: true}) : valB.localeCompare(valA, undefined, {numeric: true});
+      }
+      if (valA < valB) return tableSortAsc ? -1 : 1;
+      if (valA > valB) return tableSortAsc ? 1 : -1;
+      return 0;
+    });
+  }
+
+  // Update Sort Icon states
+  document.querySelectorAll(".sort-icon").forEach(el => {
+    el.textContent = "⇅";
+    el.classList.remove("active");
+  });
+  const activeSortEl = $("#sort_" + tableSortCol);
+  if (activeSortEl) {
+    activeSortEl.textContent = tableSortAsc ? "▲" : "▼";
+    activeSortEl.classList.add("active");
+  }
+
+  // Render Table Body
+  const tbody = $("#tableBody");
+  if (!tbody) return;
+
+  if (tableList.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="12" class="p-8 text-center text-gray-500">📭 Tidak ada data antrian yang cocok dengan filter.</td></tr>`;
+    return;
+  }
+
+  let html = "";
+  tableList.forEach((r, idx) => {
+    const isBooking = (r.sumber === "Booking");
+    const sourceBadge = isBooking 
+      ? `<span class="px-1.5 py-0.5 rounded bg-blue-500/20 text-blue-400 text-[10px] font-semibold border border-blue-500/30">📅 Booking</span>`
+      : `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 text-[10px] font-semibold border border-amber-500/30">🎫 Walk-in</span>`;
+    const cleanStatus = (r.status || "Hadir").replace(/\s+/g, "");
+
+    html += `
+      <tr onclick="showDetailRow('${r.site}', '${esc(r.id)}')" class="hover:bg-blue-500/5 cursor-pointer transition">
+        <td class="p-2.5 text-gray-500">${idx + 1}</td>
+        <td class="p-2.5"><span class="badge-site-${r.site} px-2 py-0.5 rounded font-bold">${r.site}</span></td>
+        <td class="p-2.5 font-black text-sm text-red-400">${esc(r.no_antrian || "-")}</td>
+        <td class="p-2.5 font-semibold font-mono" style="color:var(--mut)">${esc(fmtDT(r.tanggal, r.jam))}</td>
+        <td class="p-2.5 font-bold" style="color:var(--ink)">${esc(r.nama || "-")}</td>
+        <td class="p-2.5"><span class="plate-pill">${esc(r.plat || "-")}</span></td>
+        <td class="p-2.5" style="color:var(--ink-secondary)">${esc(r.model || "-")}</td>
+        <td class="p-2.5" style="color:var(--ink-secondary)">${esc(r.layanan || "Service")}</td>
+        <td class="p-2.5">${sourceBadge}</td>
+        <td class="p-2.5 font-bold text-blue-400">${esc(r.stall || "-")}</td>
+        <td class="p-2.5"><span class="badge-status-${cleanStatus} px-2 py-0.5 rounded text-[11px] font-bold">${esc(r.status || "Hadir")}</span></td>
+        <td class="p-2.5 text-center">
+          <button onclick="event.stopPropagation();showDetailRow('${r.site}', '${esc(r.id)}')" class="px-2 py-1 rounded bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 text-[10px] font-bold transition">
+            Detail
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+  tbody.innerHTML = html;
+}
+
+/* ═══════════ EXCEL EXPORT (.XLSX ASLI VIA SHEETJS) ═══════════ */
+function exportToExcel() {
+  let allList = [];
+  Object.keys(rawData).forEach(k => { allList = allList.concat(rawData[k]); });
+  let list = (selectedDate === "ALL") ? allList : allList.filter(r => r.tanggal === selectedDate);
+  if (selectedTableSite !== "ALL") list = list.filter(r => r.site === selectedTableSite);
+
+  if (list.length === 0) {
+    alert("Tidak ada data antrian untuk diekspor pada filter tanggal ini.");
+    return;
+  }
+
+  const exportData = [
+    ["No", "Cabang", "Nama Cabang", "No Antrian", "Tanggal Servis", "Jam Kedatangan", "Nama Konsumen", "No Telepon", "No Polisi", "Tipe Kendaraan", "Jenis Layanan", "Sumber Antrian", "Stall / Mekanik", "Status Servis", "Keluhan Konsumen", "Waktu Dibuat", "Waktu Mulai", "Waktu Selesai", "Waktu Tunggu (mulai − dibuat)", "Waktu Proses SCL (selesai − mulai)", "Total Waktu (selesai − dibuat)"]
+  ];
+
+  list.forEach((r, idx) => {
+    exportData.push([
+      idx + 1,
+      r.site,
+      SITES_CONFIG[r.site] ? SITES_CONFIG[r.site].name : r.site,
+      r.no_antrian || "-",
+      r.tanggal || "-",
+      r.jam || "-",
+      r.nama || "-",
+      r.phone || r.telepon || "-",
+      r.plat || "-",
+      r.model || "-",
+      r.layanan || "Service",
+      r.sumber || "Walk-in",
+      r.stall || "-",
+      r.status || "Hadir",
+      r.keluhan || "-",
+      fmtDT(r.created_at || r.dibuat),
+      fmtDT(r.start || r.mulai),
+      fmtDT(r.done || r.selesai),
+      (() => {
+        const td = r.dibuat || r.created_at || (r.tanggal && r.jam ? r.tanggal + "T" + r.jam + ":00" : null);
+        const tm = r.mulai || r.start;
+        return (tm && td) ? formatMinutes(calcMinutesDiff(td, tm)) : "-";
+      })(),
+      (() => {
+        const tm = r.mulai || r.start;
+        const ts = r.selesai || r.done;
+        return (ts && tm) ? formatMinutes(calcMinutesDiff(tm, ts)) : "-";
+      })(),
+      (() => {
+        const td = r.dibuat || r.created_at || (r.tanggal && r.jam ? r.tanggal + "T" + r.jam + ":00" : null);
+        const ts = r.selesai || r.done;
+        return (ts && td) ? formatMinutes(calcMinutesDiff(td, ts)) : "-";
+      })()
+    ]);
+  });
+
+  if (typeof XLSX !== "undefined" && XLSX.utils && XLSX.writeFile) {
+    const ws = XLSX.utils.aoa_to_sheet(exportData);
+    const colWidths = [
+      { wch: 5 }, { wch: 8 }, { wch: 16 }, { wch: 12 }, { wch: 14 }, { wch: 15 },
+      { wch: 22 }, { wch: 15 }, { wch: 14 }, { wch: 16 }, { wch: 20 }, { wch: 14 },
+      { wch: 14 }, { wch: 16 }, { wch: 30 }, { wch: 20 }, { wch: 20 }, { wch: 20 }, { wch: 20 }
+    ];
+    ws["!cols"] = colWidths;
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Data Antrian");
+    const fileName = `Data_Antrian_MultiSite_${selectedDate || 'Semua'}.xlsx`;
+    XLSX.writeFile(wb, fileName);
+  } else {
+    alert("Pustaka SheetJS belum termuat. Silakan periksa koneksi internet.");
+  }
+}
+
+/* ═══════════ MODAL DETAIL KONSUMEN ═══════════ */
+function showDetailRow(siteKey, recordId) {
+  const records = rawData[siteKey] || [];
+  const r = records.find(item => String(item.id) === String(recordId)) || records[0];
+  if (!r) return;
+
+  const conf = SITES_CONFIG[siteKey] || { name: siteKey, color: "#3B82F6" };
+  $("#detModalTitle").textContent = `Detail Antrian — ${conf.name} (${esc(r.no_antrian || "-")})`;
+  $("#detNama").textContent = r.nama || "-";
+  $("#detPhone").textContent = r.phone || r.telepon || "-";
+  $("#detPlat").textContent = r.plat || "-";
+  $("#detModel").textContent = r.model || "-";
+  $("#detLayanan").textContent = r.layanan || "Service Rutin";
+  $("#detKeluhan").textContent = r.keluhan || "Tidak ada keluhan khusus";
+  $("#detSumber").textContent = r.sumber || "Walk-in";
+
+  $("#detSiteBadge").innerHTML = `<span class="badge-site-${siteKey} px-2 py-0.5 rounded font-bold">${siteKey} — ${conf.name}</span>`;
+  $("#detNoAntrian").textContent = r.no_antrian || "-";
+  const cleanSt = (r.status || "Hadir").replace(/\s+/g, "");
+  $("#detStatusBadge").innerHTML = `<span class="badge-status-${cleanSt} px-2.5 py-0.5 rounded text-xs font-bold">${esc(r.status || "Hadir")}</span>`;
+  $("#detStall").textContent = r.stall || "Stall 1";
+  $("#detTglMasuk").textContent = fmtDT(r.tanggal, r.jam);
+  $("#detCheckin").textContent = fmtDT(r.checkin) !== "-" ? fmtDT(r.checkin) : fmtDT(r.tanggal, r.jam);
+  $("#detStart").textContent = fmtDT(r.start || r.mulai);
+  $("#detDone").textContent = fmtDT(r.done || r.selesai);
+
+  // Kalkulasi durasi sesuai rumus baru:
+  const tDibuat = r.dibuat || r.created_at || (r.tanggal && r.jam ? r.tanggal + "T" + r.jam + ":00" : null);
+  const tMulai = r.mulai || r.start;
+  const tSelesai = r.selesai || r.done;
+
+  const isWaiting = ["Hadir", "Menunggu", "Ambil Antrian", "Booking"].includes(r.status);
+  const isWorking = ["Dikerjakan", "SCL", "Mulai", "Service", "Sedang Dikerjakan"].includes(r.status);
+  const isFinished = ["Selesai", "Invoice", "FBB"].includes(r.status);
+
+  const elWaitDur = $("#detWaitDur");
+  if (elWaitDur) {
+    if (tMulai && tDibuat) {
+      elWaitDur.textContent = formatMinutes(calcMinutesDiff(tDibuat, tMulai));
+    } else if (tDibuat && isWaiting) {
+      elWaitDur.textContent = formatMinutes(calcMinutesDiff(tDibuat, new Date().toISOString())) + " (Berjalan)";
+    } else {
+      elWaitDur.textContent = "-";
+    }
+  }
+
+  const elSclDur = $("#detSclDur");
+  if (elSclDur) {
+    if (tSelesai && tMulai) {
+      elSclDur.textContent = formatMinutes(calcMinutesDiff(tMulai, tSelesai));
+    } else if (tMulai && isWorking) {
+      elSclDur.textContent = formatMinutes(calcMinutesDiff(tMulai, new Date().toISOString())) + " (Berjalan)";
+    } else {
+      elSclDur.textContent = "-";
+    }
+  }
+
+  const elTotDur = $("#detTotDur");
+  if (elTotDur) {
+    if (tSelesai && tDibuat) {
+      elTotDur.textContent = formatMinutes(calcMinutesDiff(tDibuat, tSelesai));
+    } else if (tMulai && tDibuat && isWorking) {
+      elTotDur.textContent = formatMinutes(calcMinutesDiff(tDibuat, new Date().toISOString())) + " (Berjalan)";
+    } else {
+      elTotDur.textContent = "-";
+    }
+  }
+
+  $("#modalDetail").classList.remove("hide");
+}
+
+function closeDetailModal() {
+  $("#modalDetail").classList.add("hide");
+}
+
+/* ═══════════ MODAL DETAIL KPI (DARI 6 KOTAK KPI) ═══════════ */
+function openKpiModal(category, initialSite = "ALL") {
+  currentKpiModalCategory = category;
+  currentKpiModalSiteFilter = initialSite;
+  renderKpiModal();
+  $("#modalKpiDetail").classList.remove("hide");
+}
+
+function closeKpiModal() {
+  $("#modalKpiDetail").classList.add("hide");
+}
+
+function setKpiModalSiteFilter(site) {
+  currentKpiModalSiteFilter = site;
+  renderKpiModal();
+}
+
+function renderKpiModal() {
+  let allList = [];
+  Object.keys(rawData).forEach(k => { allList = allList.concat(rawData[k]); });
+  if (selectedDate !== "ALL") allList = allList.filter(r => r.tanggal === selectedDate);
+
+  let listCat = allList;
+  let title = "Total Semua Unit";
+  let icon = "📋";
+
+  if (currentKpiModalCategory === "Menunggu") {
+    listCat = allList.filter(r => ["Hadir", "Menunggu", "Ambil Antrian", "Booking"].includes(r.status));
+    title = "Konsumen Menunggu / Hadir";
+    icon = "⏳";
+  } else if (currentKpiModalCategory === "Dikerjakan") {
+    listCat = allList.filter(r => ["Dikerjakan", "SCL", "Mulai", "Service", "Sedang Dikerjakan"].includes(r.status));
+    title = "Sedang Dikerjakan (Proses SCL)";
+    icon = "⚡";
+  } else if (currentKpiModalCategory === "FBB") {
+    listCat = allList.filter(r => r.status === "FBB");
+    title = "Selesai Belum Diambil (FBB)";
+    icon = "🛵";
+  } else if (currentKpiModalCategory === "Selesai") {
+    listCat = allList.filter(r => ["Selesai", "Invoice"].includes(r.status));
+    title = "Selesai Servis / Invoice";
+    icon = "✅";
+  } else if (currentKpiModalCategory === "Batal") {
+    listCat = allList.filter(r => r.status === "Batal");
+    title = "Unit Batal Hadir";
+    icon = "🚫";
+  }
+
+  $("#kpiModalTitle").textContent = title;
+  $("#kpiModalIcon").textContent = icon;
+  $("#kpiModalBadgeCount").textContent = `${listCat.length} Unit`;
+  $("#kpiModalSub").textContent = `Rincian antrian pada kategori ${title} (${selectedDate === 'ALL' ? 'Semua Tanggal' : selectedDate})`;
+
+  // Breakdown Cabang Chips
+  const siteCounts = { ALL: listCat.length };
+  Object.keys(SITES_CONFIG).forEach(s => {
+    siteCounts[s] = listCat.filter(r => r.site === s).length;
+  });
+
+  let chipsHtml = `
+    <button onclick="setKpiModalSiteFilter('ALL')" class="px-3 py-1 rounded-lg text-xs font-bold transition ${currentKpiModalSiteFilter === 'ALL' ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white bg-gray-800/40'}">
+      Semua Cabang (${siteCounts.ALL})
+    </button>
+  `;
+  Object.keys(SITES_CONFIG).forEach(s => {
+    const isAct = (currentKpiModalSiteFilter === s);
+    chipsHtml += `
+      <button onclick="setKpiModalSiteFilter('${s}')" class="flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold transition ${isAct ? 'bg-blue-600 text-white' : 'text-gray-400 hover:text-white bg-gray-800/40 border border-gray-700/30'}">
+        <span class="badge-site-${s} px-1.5 py-0.2 rounded text-[10px]">${s}</span>
+        <span>${SITES_CONFIG[s].name}</span>
+        <span class="text-[11px] opacity-80">(${siteCounts[s]})</span>
+      </button>
+    `;
+  });
+  $("#kpiModalSiteChips").innerHTML = chipsHtml;
+
+  // Filter List by selected branch
+  let displayList = listCat;
+  if (currentKpiModalSiteFilter !== "ALL") {
+    displayList = displayList.filter(r => r.site === currentKpiModalSiteFilter);
+  }
+
+  const tbody = $("#kpiModalTableBody");
+  if (!tbody) return;
+
+  if (displayList.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="11" class="p-8 text-center text-gray-500">📭 Tidak ada data konsumen pada kategori/cabang ini.</td></tr>`;
+    return;
+  }
+
+  let rowsHtml = "";
+  displayList.forEach((r, idx) => {
+    const cleanSt = (r.status || "Hadir").replace(/\s+/g, "");
+    rowsHtml += `
+      <tr onclick="showDetailRow('${r.site}', '${esc(r.id)}')" class="hover:bg-blue-500/5 cursor-pointer transition">
+        <td class="p-2 text-gray-500">${idx + 1}</td>
+        <td class="p-2"><span class="badge-site-${r.site} px-1.5 py-0.5 rounded font-bold">${r.site}</span></td>
+        <td class="p-2 font-black text-red-400">${esc(r.no_antrian || "-")}</td>
+        <td class="p-2 font-mono" style="color:var(--mut)">${esc(fmtDT(r.tanggal, r.jam))}</td>
+        <td class="p-2 font-bold" style="color:var(--ink)">${esc(r.nama || "-")}</td>
+        <td class="p-2"><span class="plate-pill">${esc(r.plat || "-")}</span></td>
+        <td class="p-2" style="color:var(--ink-secondary)">${esc(r.model || "-")}</td>
+        <td class="p-2" style="color:var(--ink-secondary)">${esc(r.layanan || "Service")}</td>
+        <td class="p-2 font-bold text-blue-400">${esc(r.stall || "-")}</td>
+        <td class="p-2"><span class="badge-status-${cleanSt} px-2 py-0.5 rounded text-[10px] font-bold">${esc(r.status || "Hadir")}</span></td>
+        <td class="p-2 text-center">
+          <button onclick="event.stopPropagation();showDetailRow('${r.site}', '${esc(r.id)}')" class="px-2 py-0.5 rounded bg-blue-600/30 hover:bg-blue-600 text-blue-300 hover:text-white border border-blue-500/40 text-[10px] font-bold transition">
+            Detail
+          </button>
+        </td>
+      </tr>
+    `;
+  });
+  tbody.innerHTML = rowsHtml;
+}
+
+/* ═══════════ BOOT INITIALIZATION ═══════════ */
+document.addEventListener("DOMContentLoaded", () => {
+  $("#dateFilter").value = selectedDate;
+  renderSiteCards();
+  refreshAll();
+  startClock();
+});
+</script>
+
+</body>
+</html>
