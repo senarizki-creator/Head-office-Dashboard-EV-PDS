@@ -452,6 +452,17 @@ body.tv50 #tvSitesPanel{padding:0!important;min-height:0!important}
 body.tv50 #siteCardsGrid,body.tv50 #rankList,body.tv50 #longWaitList{max-height:none!important}
 body.tv50 #tvBottom{grid-template-columns:1fr 1fr!important}
 body.tv50 #tvLeft>div:has(>details){padding:0 3px!important}
+
+body.tv50 #siteCardsGrid .site-duration-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-items:start}
+.site-duration-cell{display:block;min-width:0;padding:8px 10px;background:var(--card-sub);border-radius:8px}
+body.tv50 #siteCardsGrid .site-duration-cell b{display:block!important;font-size:24px!important;line-height:1.3;margin-top:4px;overflow-wrap:anywhere}
+.site-duration-running{display:block;font-size:14px;line-height:1.5;color:var(--mut);margin-top:4px;min-height:21px}
+body.tv50 #siteCardsGrid>div{min-height:320px}
+
+.site-count-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+
+.site-count-grid{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+@media(max-width:699px){.site-count-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
 </style></head>
 <body class="antialiased select-none flex flex-col h-screen w-screen overflow-hidden" ondblclick="toggleFS()">
 
@@ -601,7 +612,7 @@ body.tv50 #tvLeft>div:has(>details){padding:0 3px!important}
         </div>
 
         <div id="globalDurations" class="px-5 py-3 text-sm" style="color:var(--mut)"></div>
-        <div class="px-5 py-3 text-sm" style="color:var(--mut);line-height:1.7"><details><summary style="cursor:pointer">Rumus, kapasitas, dan sumber data</summary>Tunggu = mulai − dibuat · Proses SCL = selesai − mulai · Total = selesai − dibuat. Durasi jam:menit, termasuk waktu booking sebelum hari servis. Status Booking masuk hitungan menunggu hanya setelah tanggal dan jam booking (WIB) tiba. Booking tanpa jadwal valid belum dihitung sebagai menunggu. Nilai kosong/tidak valid tidak diganti angka contoh.<br>Utilitas harian = Σ durasi SCL valid unit Selesai/Invoice/Invoiced/FBB pada tanggal layanan terpilih ÷ (mekanik × 8 jam). JSL 3 mekanik (24 jam), JTR 2 (16 jam), SLO 2 (16 jam). SCL berjalan belum dihitung; utilitas tidak dibatasi 100%. Pilih satu tanggal untuk utilitas harian. Tidak tersedia kalender libur, istirahat, atau lembur.<br>Google Sheets: <a href="https://docs.google.com/spreadsheets/d/1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk/edit" target="_blank" rel="noopener">JTR</a> · <a href="https://docs.google.com/spreadsheets/d/1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA/edit?gid=567637719" target="_blank" rel="noopener">JSL</a> · <a href="https://docs.google.com/spreadsheets/d/1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE/edit" target="_blank" rel="noopener">SLO</a>.</details></div><!-- SITE CARDS GRID — Fills Remaining Height -->
+        <div class="px-5 py-3 text-sm" style="color:var(--mut);line-height:1.7"><details><summary style="cursor:pointer">Rumus, kapasitas, dan sumber data</summary>Tunggu = mulai − dibuat · Proses SCL = selesai − mulai · Total = selesai − dibuat. Durasi jam:menit, termasuk waktu booking sebelum hari servis. Status Booking masuk hitungan menunggu hanya setelah tanggal dan jam booking (WIB) tiba. Booking tanpa jadwal valid belum dihitung sebagai menunggu. Nilai kosong/tidak valid tidak diganti angka contoh.<br>Utilitas berjalan = total jam pengerjaan (selesai dan berlangsung) dalam jendela 08.30–17.30 WIB ÷ (teknisi site aktif × waktu kerja yang telah berlalu). JSL 3 teknisi, JTR 2, SLO 1. Total efektif 8 jam per hari. Istirahat 12.30–13.30 WIB dikecualikan dari jam pengerjaan dan kapasitas teknisi. Utilitas diperbarui setiap detik berdasarkan waktu kerja efektif yang sudah berlalu. Waktu sebelum 08.30 dan setelah 17.30 tidak dihitung. Site tanpa pengerjaan tidak masuk pembagi. FBB berhenti pada waktu selesai. Utilitas tidak dibatasi 100%. Pilih satu tanggal; tanggal lampau memakai jendela kerja penuh.<br>Google Sheets: <a href="https://docs.google.com/spreadsheets/d/1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk/edit" target="_blank" rel="noopener">JTR</a> · <a href="https://docs.google.com/spreadsheets/d/1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA/edit?gid=567637719" target="_blank" rel="noopener">JSL</a> · <a href="https://docs.google.com/spreadsheets/d/1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE/edit" target="_blank" rel="noopener">SLO</a>.</details></div><!-- SITE CARDS GRID — Fills Remaining Height -->
         <div class="flex-1 px-5 pb-6 pt-1">
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" id="siteCardsGrid">
             <!-- Cabang terhubung -->
@@ -911,7 +922,7 @@ body.tv50 #tvLeft>div:has(>details){padding:0 3px!important}
 
 <script>
 /* ═══════════ KONFIGURASI 4 CABANG ═══════════ */
-const SITES_CONFIG = {"JTR": {"name": "Jakarta Timur", "sheetId": "1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk", "color": "#10B981", "stalls": 2}, "JSL": {"name": "Jakarta Selatan", "sheetId": "1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA", "gid": "567637719", "color": "#F59E0B", "stalls": 3}, "SLO": {"name": "Solo", "sheetId": "1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE", "color": "#8B5CF6", "stalls": 2}};
+const SITES_CONFIG = {"JTR": {"name": "Jakarta Timur", "sheetId": "1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk", "color": "#10B981", "stalls": 2}, "JSL": {"name": "Jakarta Selatan", "sheetId": "1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA", "gid": "567637719", "color": "#F59E0B", "stalls": 3}, "SLO": {"name": "Solo", "sheetId": "1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE", "color": "#8B5CF6", "stalls": 1}};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1099,7 +1110,7 @@ function renderSiteCards() {
           </div>
 
           <!-- 4 Stats Metric Grid (Theme Responsive) -->
-          <div class="grid grid-cols-4 gap-1.5 mb-2 text-center">
+          <div class="grid grid-cols-5 site-count-grid gap-1.5 mb-2 text-center">
             <div class="p-2 rounded-lg metric-box-total transition">
               <div class="text-2xl font-black" style="color:var(--ink)" id="siteTotal_${siteKey}">0</div>
               <div class="text-[11px] font-semibold" style="color:var(--mut)">Total</div>
@@ -1112,7 +1123,7 @@ function renderSiteCards() {
               <div class="text-2xl font-black text-blue-500" id="siteProc_${siteKey}">0</div>
               <div class="text-[11px] font-semibold" style="color:var(--mut)">Proses</div>
             </div>
-            <div class="p-2 rounded-lg metric-box-done transition">
+            <div class="p-2 rounded-lg metric-box-total transition"><div class="text-2xl font-black text-orange-400" id="siteFbb_${siteKey}">0</div><div class="text-[11px] font-semibold" style="color:var(--mut)">FBB</div></div><div class="p-2 rounded-lg metric-box-total transition"><div class="text-2xl font-black text-red-400" id="siteCancel_${siteKey}">0</div><div class="text-[11px] font-semibold" style="color:var(--mut)">Batal</div></div><div class="p-2 rounded-lg metric-box-total transition" title="Semua unit berstatus Booking pada tanggal terpilih, termasuk yang belum waktunya"><div class="text-2xl font-black text-violet-400" id="siteBooking_${siteKey}">0</div><div class="text-[11px] font-semibold" style="color:var(--mut)">Booking</div></div><div class="p-2 rounded-lg metric-box-done transition">
               <div class="text-2xl font-black text-emerald-500" id="siteDone_${siteKey}">0</div>
               <div class="text-[11px] font-semibold" style="color:var(--mut)">Selesai</div>
             </div>
@@ -1171,6 +1182,8 @@ function renderDashboard() {
     const elTot = $(`#siteTotal_${siteKey}`); if (elTot) elTot.textContent = countTotal;
     const elWait = $(`#siteWait_${siteKey}`); if (elWait) elWait.textContent = countWait;
     const elProc = $(`#siteProc_${siteKey}`); if (elProc) elProc.textContent = countProc;
+    const elFbb = document.getElementById("siteFbb_"+siteKey); if(elFbb) elFbb.textContent=countFbb;
+    document.getElementById("siteCancel_"+siteKey).textContent=dateRecs.filter(r=>r.status==="Batal").length; document.getElementById("siteBooking_"+siteKey).textContent=dateRecs.filter(r=>r.status==="Booking").length;
     const elDone = $(`#siteDone_${siteKey}`); if (elDone) elDone.textContent = countDone;
 
     // Multi-segment progress bar
@@ -1674,37 +1687,149 @@ function renderKpiModal() {
 }
 
 const SOURCE_COLUMNS=['site','id','tanggal','no_antrian','nama','hp','plat','model','layanan','keluhan','sumber','status','stall','checkin','mulai','selesai','dibuat','upd','jam'];
+
 const syncInfo=Object.fromEntries(Object.keys(SITES_CONFIG).map(k=>[k,{last:null,error:'',shifted:0,rejected:0,otherSites:0}]));
+
 const SHIFT_HOURS=8, SLA_MINUTES=60;
+
 let lastTableList=[];let dateMode='today';let lastWaitingMinute=-1;
+
 function wibDate(value=Date.now()){return new Date(Number.isFinite(value)?value:Date.parse(value)).toLocaleDateString('en-CA',{timeZone:'Asia/Jakarta'});}
+
 function todayStr(){return wibDate();}
+
 function yesterdayStr(){return wibDate(Date.now()-86400000);}
+
 function timeStamp(v){if(!v)return NaN;let s=String(v).trim();if(/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?$/.test(s))s=s.replace(' ','T')+'+07:00';return Date.parse(s);}
+
 function calcMinutesDiff(a,b){let d=(timeStamp(b)-timeStamp(a))/60000;return Number.isFinite(d)&&d>=0?d:null;}
+
 function mean(values){const valid=values.filter(v=>v!==null&&Number.isFinite(v));return valid.length?valid.reduce((a,b)=>a+b,0)/valid.length:null;}
+
 function formatMinutes(v){if(v===null||!Number.isFinite(v))return '—';const n=Math.round(v);return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');}
+
 function fmtDT(v,t){if(!v)return t||'—';if(/^\d{4}-\d{2}-\d{2}$/.test(String(v)))return String(v).split('-').reverse().join('/')+(t?' '+t:'');let ms=timeStamp(v);return Number.isFinite(ms)?new Date(ms).toLocaleString('id-ID',{timeZone:'Asia/Jakarta',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';}
+
 function terminal(r){return ['Selesai','Invoice','Invoiced','FBB'].includes(r.status);}
+
 function bookingTime(r){const match=String(r.jam||'').trim().match(/^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/);if(!/^\d{4}-\d{2}-\d{2}$/.test(r.tanggal||'')||!match)return NaN;const [h,m,sec]=[Number(match[1]),Number(match[2]),Number(match[3]||0)];if(h>23||m>59||sec>59)return NaN;return Date.parse(r.tanggal+'T'+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'+07:00');}
+
 function waiting(r,now=Date.now()){if(r.status==='Booking'){const scheduled=bookingTime(r);return Number.isFinite(scheduled)&&scheduled<=now;}return ['Hadir','Menunggu','Ambil Antrian'].includes(r.status);}
+
 function metrics(rows){let completed=rows.filter(terminal),durations=completed.map(r=>calcMinutesDiff(r.mulai,r.selesai)),valid=durations.filter(v=>v!==null);return {wait:mean(rows.map(r=>calcMinutesDiff(r.dibuat,r.mulai))),scl:mean(rows.map(r=>calcMinutesDiff(r.mulai,r.selesai))),total:mean(rows.map(r=>calcMinutesDiff(r.dibuat,r.selesai))),hours:valid.reduce((a,b)=>a+b,0)/60,valid:valid.length,missing:completed.length-valid.length,sla:valid.length?valid.filter(v=>v<=SLA_MINUTES).length/valid.length*100:null};}
-function utilCapacity(rows,keys){const active=keys.filter(k=>rows.some(r=>r.site===k&&r.status!=='Batal'&&Number.isFinite(timeStamp(r.mulai))&&timeStamp(r.mulai)<=Date.now()));const mechanics=active.reduce((n,k)=>n+SITES_CONFIG[k].stalls,0);return {active,mechanics,hours:mechanics*SHIFT_HOURS};}
-function dailyUtil(rows,keys){if(selectedDate==='ALL')return null;const m=metrics(rows),capacity=utilCapacity(rows,keys);if(m.missing)return null;return capacity.hours?m.hours/capacity.hours*100:null;}
+
+
+function effectiveWorkHours(begin,end,date){
+ if(!Number.isFinite(begin)||!Number.isFinite(end)||end<=begin)return 0;
+ return [['08:30','12:30'],['13:30','17:30']].reduce((sum,[a,b])=>{
+ const lo=Date.parse(date+'T'+a+':00+07:00'),hi=Date.parse(date+'T'+b+':00+07:00');
+ return sum+(Number.isFinite(lo)?Math.max(0,Math.min(end,hi)-Math.max(begin,lo))/3600000:0);
+ },0);
+}
+function utilizationStats(rows,keys,now=Date.now(),date=selectedDate){
+ const start=Date.parse(date+'T08:30:00+07:00'),close=Date.parse(date+'T17:30:00+07:00');
+ const cutoff=Math.min(now,close),elapsed=Number.isFinite(start)?effectiveWorkHours(start,cutoff,date):0;
+ const scoped=rows.filter(r=>keys.includes(r.site)&&r.status!=='Batal');
+ const active=keys.filter(k=>scoped.some(r=>r.site===k&&Number.isFinite(timeStamp(r.mulai))&&timeStamp(r.mulai)<=cutoff));
+ const mechanics=active.reduce((n,k)=>n+SITES_CONFIG[k].stalls,0);
+ let busy=0,missing=0;
+ for(const r of scoped){
+  const begin=timeStamp(r.mulai),finished=timeStamp(r.selesai);
+  if(!Number.isFinite(begin)){if(terminal(r)||['Dikerjakan','SCL','Mulai','Service','Sedang Dikerjakan'].includes(r.status))missing++;continue;}
+  if(terminal(r)&&!Number.isFinite(finished)){missing++;continue;}
+  if(Number.isFinite(finished)&&finished<begin){missing++;continue;}
+  const end=Number.isFinite(finished)?Math.min(finished,cutoff):cutoff;
+  if(Number.isFinite(start))busy+=effectiveWorkHours(begin,end,date);
+ }
+ const hours=mechanics*elapsed;
+ return {active,mechanics,hours,elapsed,busy,missing,value:date==='ALL'||!hours||missing?null:busy/hours*100};
+}
+function utilCapacity(rows,keys,now=Date.now()){return utilizationStats(rows,keys,now);}
+function dailyUtil(rows,keys,now=Date.now()){return utilizationStats(rows,keys,now).value;}
+function renderLiveUtilization(list){
+ const keys=Object.keys(SITES_CONFIG),u=utilizationStats(list,keys);
+ const complete=keys.every(k=>syncInfo[k].last&&!syncInfo[k].error),value=complete?u.value:null;
+ $('#valUtilTv').textContent=value===null?'—':value.toFixed(1)+'%';
+ $('#ringUtilTv').style.strokeDashoffset=238.7*(1-Math.min(100,value||0)/100);
+ $('#utilExplanation').textContent=selectedDate==='ALL'?'Pilih satu tanggal untuk utilitas berjalan.':
+ u.busy.toFixed(2)+' / '+u.hours.toFixed(2)+' jam mekanik • '+u.mechanics+' teknisi × '+formatMinutes(u.elapsed*60)+' kerja efektif • 08.30–17.30 WIB; istirahat 12.30–13.30 (8 jam/hari).'+
+ (u.missing?' '+u.missing+' unit tanpa waktu valid.':'')+
+ (!u.active.length?' Belum ada pengerjaan; kapasitas tidak dihitung.':' Termasuk pekerjaan berjalan; berhenti saat selesai/FBB.');
+ for(const k of keys){const v=utilizationStats(list,[k]),ready=syncInfo[k].last&&!syncInfo[k].error;
+  $('#siteMechDots_'+k).innerHTML='<span>'+SITES_CONFIG[k].stalls+' teknisi • '+(v.active.length?formatMinutes(v.elapsed*60)+' kerja efektif':'belum aktif')+'</span><b class="text-blue-400">'+(ready&&v.value!==null?v.value.toFixed(1)+'%':'—')+' utilitas berjalan</b>';
+ }
+}
 function normalizeSheet(data,site){if(data.status!=='ok'||!data.table)throw Error('Google Sheets tidak mengembalikan tabel');const t=data.table;let headers=t.cols.map(c=>String(c.label||'').trim().toLowerCase()),rows=t.rows.map(r=>r.c.map(c=>c?.v??''));if(!headers.includes('dibuat')){headers=rows.shift()?.map(v=>String(v).trim().toLowerCase())||[];}if(!['id','tanggal','status','dibuat','mulai','selesai'].every(k=>headers.includes(k)))throw Error('Kolom tab Antrian tidak sesuai');let shifted=0,rejected=0,otherSites=0;const seen=new Map(),records=[];for(let cells of rows){if(cells.every(v=>v===''||v==null))continue;if(headers[0]==='site'&&/^Q[\w-]+$/i.test(String(cells[0]))&&/^\d{4}-\d\d-\d\d$/.test(String(cells[1]))&&/^[A-Z]\d+/i.test(String(cells[2]))){cells=[site,...cells];shifted++;}const r=Object.fromEntries(headers.map((h,i)=>[h,String(cells[i]??'').trim()]));if(r.site&&r.site.toUpperCase()!==site){otherSites++;continue;}if(!r.id||!/^\d{4}-\d{2}-\d{2}$/.test(r.tanggal)||!r.status||!r.no_antrian||!/^[-\w]+$/.test(r.id)||(r.site&&r.site.toUpperCase()!==site)){rejected++;continue;}const statuses={hadir:'Hadir',menunggu:'Menunggu',booking:'Booking',dikerjakan:'Dikerjakan',selesai:'Selesai',invoice:'Invoice',invoiced:'Invoiced',fbb:'FBB',batal:'Batal'};r.status=statuses[r.status.toLowerCase()]||r.status;r.site=site;if(seen.has(r.id)){rejected++;const index=seen.get(r.id),previous=records[index];if((timeStamp(r.upd)||0)>=(timeStamp(previous.upd)||0))records[index]=r;}else{seen.set(r.id,records.length);records.push(r);}}return {records,shifted,rejected,otherSites};}
+
 function refreshAll(){Object.keys(SITES_CONFIG).forEach(fetchSiteData);}
+
 function fetchSiteData(site){if(fetchStatus[site]==='loading')return;const c=SITES_CONFIG[site],info=syncInfo[site];fetchStatus[site]='loading';updateSiteSyncBadge(site);const callback='sheet_'+site+'_'+Date.now();const script=document.createElement('script');let ended=false;const cleanup=()=>{clearTimeout(timer);script.remove();window[callback]=()=>{};setTimeout(()=>delete window[callback],60000);};const fail=message=>{if(ended)return;ended=true;info.error=message;fetchStatus[site]='error';cleanup();renderDashboard();updateSiteSyncBadge(site);};const timer=setTimeout(()=>fail('Batas waktu koneksi 20 detik'),20000);window[callback]=data=>{if(ended)return;try{const result=normalizeSheet(data,site);rawData[site]=result.records;Object.assign(info,{last:Date.now(),error:'',shifted:result.shifted,rejected:result.rejected,otherSites:result.otherSites});fetchStatus[site]=result.records.length?'success':'empty';ended=true;cleanup();renderDashboard();updateSiteSyncBadge(site);}catch(e){fail(e.message);}};script.onerror=()=>fail('Google Sheets tidak dapat dibaca. Periksa koneksi/izin berbagi.');const params=new URLSearchParams({tqx:'out:json;responseHandler:'+callback,sheet:'Antrian',headers:'1',t:String(Date.now())});if(c.gid)params.set('gid',c.gid);script.src='https://docs.google.com/spreadsheets/d/'+c.sheetId+'/gviz/tq?'+params;document.body.appendChild(script);}
+
 function updateSiteSyncBadge(site){const el=$('#siteSyncBadge_'+site);if(!el)return;const s=fetchStatus[site],info=syncInfo[site];el.textContent=s==='loading'?'Memuat…':s==='error'?(info.last?'Data lama • gagal sync':'Gagal terhubung'):s==='empty'?'Online • kosong':s==='success'?'Online • '+new Date(info.last).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'}):'Belum tersambung';el.style.color=s==='error'?'#fb7185':s==='loading'?'#fbbf24':'#34d399';el.title=info.error||'Sinkronisasi 30 detik';}
-function startClock(){const update=()=>{const d=new Date();if(dateMode==='today'&&selectedDate!==todayStr()){selectedDate=todayStr();$('#dateFilter').value=selectedDate;renderDashboard();}$('#clkTime').textContent=d.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';$('#dateLabel').textContent=d.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});updateLongWaitTimers();const minute=Math.floor(Date.now()/60000);if(lastWaitingMinute!==minute){lastWaitingMinute=minute;renderDashboard();}};update();setInterval(update,1000);setInterval(refreshAll,30000);}
-function renderEfficiencyMetrics(list){const m=metrics(list),u=dailyUtil(list,Object.keys(SITES_CONFIG)),complete=Object.keys(SITES_CONFIG).every(k=>syncInfo[k].last&&!syncInfo[k].error);const gauge=(id,value)=>{$('#val'+id+'Tv').textContent=value===null?'—':value.toFixed(1)+'%';$('#ring'+id+'Tv').style.strokeDashoffset=238.7*(1-Math.min(100,value??0)/100);};gauge('Sla',complete?m.sla:null);gauge('Util',complete?u:null);const capacity=utilCapacity(list,Object.keys(SITES_CONFIG));const days=selectedDate==='ALL'?'Pilih satu tanggal untuk utilitas harian.':`${m.hours.toFixed(2)} / ${capacity.hours} jam • ${capacity.mechanics} mekanik aktif × 8 jam`;
-$('#utilExplanation').textContent=days+(m.missing?` • ${m.missing} unit selesai tanpa pasangan waktu valid`:'')+(capacity.active.length?' • Site aktif: '+capacity.active.join(', '):' • Belum ada pengerjaan; kapasitas tidak dihitung')+' • Hanya SCL selesai/invoiced/FBB; pekerjaan berjalan belum dihitung.';const top=$('#avgTotalTimeTop');if(top)top.textContent=formatMinutes(m.total);$('#globalDurations').textContent=`Rata-rata Tunggu ${formatMinutes(m.wait)} · Proses SCL ${formatMinutes(m.scl)} · Total ${formatMinutes(m.total)} (jam:menit)`;
+
+function startClock(){const update=()=>{const d=new Date();if(dateMode==='today'&&selectedDate!==todayStr()){selectedDate=todayStr();$('#dateFilter').value=selectedDate;renderDashboard();}$('#clkTime').textContent=d.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';$('#dateLabel').textContent=d.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});updateLongWaitTimers();renderLiveUtilization(Object.values(rawData).flat().filter(r=>selectedDate==='ALL'||r.tanggal===selectedDate));const minute=Math.floor(Date.now()/60000);if(lastWaitingMinute!==minute){lastWaitingMinute=minute;renderDashboard();}};update();setInterval(update,1000);setInterval(refreshAll,30000);}
+
+function renderEfficiencyMetrics(list){const m=metrics(list),u=dailyUtil(list,Object.keys(SITES_CONFIG)),complete=Object.keys(SITES_CONFIG).every(k=>syncInfo[k].last&&!syncInfo[k].error);const gauge=(id,value)=>{$('#val'+id+'Tv').textContent=value===null?'—':value.toFixed(1)+'%';$('#ring'+id+'Tv').style.strokeDashoffset=238.7*(1-Math.min(100,value??0)/100);};gauge('Sla',complete?m.sla:null);gauge('Util',complete?u:null);const top=$('#avgTotalTimeTop');if(top)top.textContent=formatMinutes(m.total);$('#globalDurations').textContent=`Rata-rata Tunggu ${formatMinutes(m.wait)} · Proses SCL ${formatMinutes(m.scl)} · Total ${formatMinutes(m.total)} (jam:menit)`;
+
 const all=Object.keys(SITES_CONFIG),bad=all.filter(k=>syncInfo[k].error),pending=all.filter(k=>!syncInfo[k].last);$('#connectionStatus').textContent=bad.length?'KONEKSI TERGANGGU':pending.length?'MENGHUBUNGKAN':'LIVE · 30 DETIK';$('#connectionStatus').style.color=bad.length?'#fb7185':pending.length?'#fbbf24':'#34d399';$('#syncSummary').textContent=bad.length?`Data ${bad.join(', ')} belum terkini. Angka yang tersedia mungkin parsial; data terakhir dipertahankan.`:pending.length?'Menunggu data: '+pending.join(', '):'Tersambung ke Google Sheets • Pembaruan setiap 30 detik • '+all.map(k=>`${k}: ${rawData[k].length} baris`).join(' · ');
-for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);$('#siteMechDots_'+k).innerHTML=`<span>${utilCapacity(rows,[k]).hours ? SITES_CONFIG[k].stalls + " mekanik × 8 jam" : "Belum ada pengerjaan • tidak dihitung"}</span><b class="text-blue-400">${uv===null?'—':uv.toFixed(1)+'%'} utilitas</b>`;if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLongWait(list);renderBranchRanking(list);renderThroughputChart(list);if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
+
+for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderBranchRanking(list);renderThroughputChart(list);if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
+
 function liveWait(r){if(!waiting(r)||r.mulai||r.tanggal>todayStr())return null;return calcMinutesDiff(r.dibuat,new Date().toISOString());}
+
 function renderLongWait(list){const a=list.filter(r=>liveWait(r)>60).sort((a,b)=>liveWait(b)-liveWait(a));$('#longWaitCount').textContent=`(${a.length} unit)`;const signature=JSON.stringify(a.map(r=>[r.site,r.id,r.nama,r.plat,r.status,r.no_antrian,r.dibuat]));if(signature===waitScrollSignature){updateLongWaitTimers();return;}waitScrollSignature=signature;const oldScroll=$('#longWaitList').scrollTop;$('#longWaitList').innerHTML=a.length?a.map(r=>`<div class="border border-red-500/30 bg-red-500/10 rounded-lg p-3 cursor-pointer" onclick="showDetailRow('${r.site}','${r.id}')"><div class="flex justify-between gap-2"><b>${esc(r.nama)}</b><b class="text-red-400 long-wait-timer" data-start="${esc(r.dibuat)}">${formatMinutes(liveWait(r))}</b></div><div class="text-xs text-gray-400 mt-1">${r.site} · ${esc(r.no_antrian)} · ${esc(r.plat)} · ${esc(r.status)}</div><div class="text-xs text-gray-400 mt-1">Ambil antrian: ${esc(fmtDT(r.dibuat))}</div></div>`).join(''):'<div class="text-sm text-gray-400 p-3">Tidak ada antrian aktif dengan waktu tunggu terukur &gt; 1 jam.</div>';$('#longWaitList').scrollTop=oldScroll;updateLongWaitTimers();}
+
 function updateLongWaitTimers(){document.querySelectorAll('.long-wait-timer[data-start]').forEach(e=>{const m=calcMinutesDiff(e.dataset.start,new Date().toISOString());e.textContent=m===null?'—':formatDuration(m*60);});}
+
 function renderBranchRanking(list){const a=Object.keys(SITES_CONFIG).map(k=>({k,...metrics(list.filter(r=>r.site===k))})).sort((a,b)=>(b.sla??-1)-(a.sla??-1));const oldRankScroll=$('#rankList').scrollTop;$('#rankList').innerHTML=a.map((r,i)=>`<div class="theme-card border rounded-lg px-3 py-2 flex justify-between" style="border-color:var(--line)"><b>${i+1}. ${r.k}</b><span>${r.valid} SCL valid</span><b class="text-emerald-400">${r.sla===null?'—':r.sla.toFixed(1)+'%'}</b></div>`).join('');$('#rankList').scrollTop=oldRankScroll;}
+
 function renderThroughputChart(list){const hours=Array(24).fill(0);list.filter(terminal).forEach(r=>{const ms=timeStamp(r.selesai);if(!Number.isFinite(ms))return;hours[Number(new Date(ms).toLocaleTimeString('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',hourCycle:'h23'}))]++;});const used=hours.map((v,i)=>v?i:null).filter(v=>v!==null),start=Math.min(8,...used),end=Math.max(17,...used),max=Math.max(1,...hours);$('#throughputBars').innerHTML=hours.slice(start,end+1).map((n,i)=>`<div class="flex flex-col items-center flex-1 h-full justify-end"><span class="text-xs text-gray-400">${n}</span><div class="w-full bg-emerald-500 rounded-t" style="height:${n/max*65}px" title="${i+start}:00 WIB: ${n} unit"></div><span class="text-xs text-gray-400">${i+start}</span></div>`).join('');}
+
+function siteDurationDetails(rows,now=Date.now()){
+
+ const m=metrics(rows),end=new Date(now).toISOString();
+
+ const active=rows.filter(r=>!terminal(r)&&r.status!=='Batal'&&Number.isFinite(timeStamp(r.mulai))&&timeStamp(r.mulai)<=now);
+
+ return [
+
+ {key:'Wait',value:m.wait,empty:rows.length?'Belum mulai':'Belum ada data',running:mean(rows.filter(r=>waiting(r,now)&&!r.mulai).map(r=>calcMinutesDiff(r.dibuat,end)))},
+
+ {key:'Scl',value:m.scl,empty:rows.length?'Belum selesai':'Belum ada data',running:mean(active.map(r=>calcMinutesDiff(r.mulai,end)))},
+
+ {key:'Total',value:m.total,empty:rows.length?'Belum selesai':'Belum ada data',running:mean(active.map(r=>calcMinutesDiff(r.dibuat,end)))}
+
+ ];
+
+}
+
+function renderSiteDurations(list){
+
+ for(const k of Object.keys(SITES_CONFIG)){
+
+  const rows=list.filter(r=>r.site===k);
+
+  for(const d of siteDurationDetails(rows)){
+
+   const el=document.getElementById('siteAvg'+d.key+'_'+k);if(!el)continue;
+
+   const cell=el.parentElement;cell.classList.add('site-duration-cell');cell.parentElement.classList.add('site-duration-grid');
+
+   el.textContent=!syncInfo[k].last?'Memuat…':d.value===null?d.empty:formatMinutes(d.value);
+
+   el.title=d.value===null?'Belum ada pasangan waktu valid untuk rumus ini':'Rata-rata dari pasangan waktu valid (jam:menit)';
+
+   let note=cell.querySelector('.site-duration-running');if(!note){note=document.createElement('small');note.className='site-duration-running';cell.appendChild(note);}
+
+   note.textContent=d.running===null?'':('Berjalan: '+formatMinutes(d.running)+' • rata-rata');
+
+  }
+
+ }
+
+}
+
+
 let waitScrollSignature='';
 const autoScrollStates={};
 function installAutoScroll(el,heading,id,label){
