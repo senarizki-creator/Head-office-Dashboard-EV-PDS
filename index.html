@@ -380,6 +380,8 @@ html,body{height:100vh!important;overflow:hidden!important}body>div.flex-1{min-h
 }
 @media(max-width:1099px){#siteCardsGrid{max-height:420px;overflow:auto}#rankList{max-height:160px;overflow:auto}}
 
+:where(html.tv-fit) html,:where(html.tv-fit) body{height:100vh!important;overflow:hidden!important}:where(html.tv-fit) body>div.flex-1{min-height:0}:where(html.tv-fit) header{min-height:52px!important;height:52px!important;flex-wrap:nowrap!important}:where(html.tv-fit) header h1{font-size:14px!important}:where(html.tv-fit) #syncSummary{padding:6px 16px!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}:where(html.tv-fit) #viewLiveTv{display:grid!important;grid-template-columns:minmax(0,70fr) minmax(0,30fr);height:100%;min-height:0}:where(html.tv-fit) #viewLiveTv.hidden{display:none!important}:where(html.tv-fit) #viewLiveTv>#tvLeft{width:100%!important;min-width:0;min-height:0;overflow:hidden!important;display:grid!important;grid-template-rows:104px 26px 28px minmax(190px,1fr) minmax(220px,.9fr);gap:10px;padding:14px}:where(html.tv-fit) #tvLeft>.grid-cols-6{padding:0!important;gap:8px}:where(html.tv-fit) #tvLeft>.grid-cols-6>div{padding:10px!important}:where(html.tv-fit) #globalDurations{padding:3px!important;white-space:nowrap;font-size:14px!important}:where(html.tv-fit) #tvLeft>div:has(>details){padding:0 3px!important;font-size:13px!important;position:relative;z-index:2}:where(html.tv-fit) #tvLeft details[open]{position:absolute;top:0;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;box-shadow:var(--shadow);max-height:55vh;overflow:auto}:where(html.tv-fit) #tvLeft>div:has(>#siteCardsGrid){padding:0!important;min-height:0}:where(html.tv-fit) #siteCardsGrid{height:100%;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}:where(html.tv-fit) #siteCardsGrid>div{padding:14px!important;min-width:0}:where(html.tv-fit) #siteCardsGrid>div>div:first-child>div:first-child{flex-wrap:wrap;gap:6px}:where(html.tv-fit) #siteCardsGrid [id^=siteSyncBadge]{font-size:12px!important}:where(html.tv-fit) #siteCardsGrid .text-xs{font-size:13px!important}:where(html.tv-fit) #siteCardsGrid [id^=siteMechDots]{gap:6px}:where(html.tv-fit) #siteCardsGrid [id^=siteMechDots]+span{display:none}:where(html.tv-fit) #tvBottom{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:10px;min-height:0}:where(html.tv-fit) #tvBottom>div{border:1px solid var(--line)!important;background:var(--card);border-radius:12px;padding:12px!important;min-width:0;overflow:hidden}:where(html.tv-fit) #tvBottom h3{font-size:14px!important;margin-bottom:10px!important}:where(html.tv-fit) #tvEfficiency h3>span:last-child{display:none}:where(html.tv-fit) #tvEfficiency svg{width:76px;height:76px}:where(html.tv-fit) #tvEfficiency svg circle{transform:scale(.79);transform-origin:0 0}:where(html.tv-fit) #tvEfficiency #valSlaTv,:where(html.tv-fit) #tvEfficiency #valUtilTv{top:24px;font-size:22px!important}:where(html.tv-fit) #tvEfficiency #valSlaTv+div,:where(html.tv-fit) #tvEfficiency #valUtilTv+div{margin-top:6px!important;font-size:12px!important}:where(html.tv-fit) #tvEfficiency #utilExplanation{max-width:none!important;font-size:11px!important;line-height:1.4;margin-top:9px!important}:where(html.tv-fit) #tvEfficiency .text-center{min-width:0}:where(html.tv-fit) #tvRanking #rankList{display:grid;gap:8px}:where(html.tv-fit) #tvRanking #rankList>div{padding:9px!important;font-size:13px!important;gap:6px}:where(html.tv-fit) #tvThroughput{display:flex;flex-direction:column}:where(html.tv-fit) #tvThroughput #throughputBars{height:auto!important;flex:1;min-height:75px}:where(html.tv-fit) #tvThroughput>div:last-child{font-size:11px!important;gap:5px;flex-wrap:wrap}:where(html.tv-fit) #tvThroughput #throughputBars .text-xs{font-size:11px!important}:where(html.tv-fit) #viewLiveTv>#tvRight{width:100%!important;min-height:0;overflow:hidden!important}:where(html.tv-fit) #tvWaitPanel{height:100%;min-height:0;overflow:hidden!important;display:flex}:where(html.tv-fit) #tvWaitSection{height:100%;min-height:0;display:flex;flex-direction:column;width:100%;padding:14px!important;border-bottom:0!important}:where(html.tv-fit) #tvWaitSection>div:first-child{flex-wrap:wrap;gap:8px;flex-shrink:0}:where(html.tv-fit) #tvWaitSection h3{font-size:16px!important}:where(html.tv-fit) #longWaitList{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;padding-bottom:4px}:where(html.tv-fit) #longWaitList::-webkit-scrollbar{display:none}:where(html.tv-fit) #longWaitList>div{padding:14px!important;margin-top:10px}:where(html.tv-fit) #longWaitList>div:first-child{margin-top:0}:where(html.tv-fit) #longWaitList .text-xs{font-size:14px!important}:where(html.tv-fit) #waitScrollToggle{font-size:12px;border:1px solid var(--line-light);border-radius:6px;padding:3px 8px;color:var(--mut);margin-left:auto}:where(html.tv-fit) #tvSitesPanel{display:flex;flex-direction:column;overflow:hidden;min-height:0}:where(html.tv-fit) #siteCardsGrid{display:block!important;flex:1;height:auto;min-height:0;overflow-y:auto;scrollbar-width:none}:where(html.tv-fit) #siteCardsGrid>div{margin-bottom:10px;min-height:210px}:where(html.tv-fit) #siteCardsGrid>div:last-child{margin-bottom:0}:where(html.tv-fit) #tvBottom{grid-template-columns:1fr 1fr}:where(html.tv-fit) #tvWaitPanel{display:grid;grid-template-rows:minmax(135px,.32fr) minmax(0,1fr)}:where(html.tv-fit) #tvRanking{min-height:0;display:flex;flex-direction:column;padding:14px!important;overflow:hidden;border-bottom:1px solid var(--line)}:where(html.tv-fit) #tvRanking h3{margin-bottom:8px;flex-shrink:0;font-size:14px!important}:where(html.tv-fit) #tvRanking #rankList{display:block;min-height:0;overflow-y:auto;scrollbar-width:none}:where(html.tv-fit) #tvRanking #rankList>div{margin-bottom:8px;padding:12px!important;font-size:14px!important}:where(html.tv-fit) #tvWaitSection{height:auto}:where(html.tv-fit) #siteCardsGrid::-webkit-scrollbar,:where(html.tv-fit) #rankList::-webkit-scrollbar{display:none}
+
 /* 50-inch TV: Full-HD design canvas, scaled to actual browser viewport. */
 body.tv50{padding:20px!important;box-sizing:border-box;font-size:20px!important}
 body.tv50 header{height:64px!important;min-height:64px!important;padding:8px 12px!important;gap:12px!important}
@@ -437,6 +439,19 @@ body.tv50 #tvRanking h3{font-size:20px!important;flex-wrap:wrap}
 body.tv50 #tvWaitSection h3{font-size:20px!important}
 body.tv50 #longWaitList>div>.flex{flex-wrap:wrap}
 body.tv50 #viewLiveTv>#tvLeft{grid-template-rows:128px 30px 24px minmax(340px,1fr) 230px}
+
+html.tv-fit{height:100%!important;overflow:hidden!important}
+html.tv-fit body.tv50{position:fixed!important;margin:0!important;min-height:0!important;max-height:none!important;overflow:hidden!important;padding:32px!important;display:flex!important;flex-direction:column!important}
+body.tv50 header{flex-wrap:nowrap!important;flex-shrink:0!important}
+body.tv50 #syncSummary{flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.tv50>div.flex-1{min-height:0!important;overflow:hidden!important}
+body.tv50 #viewLiveTv{height:100%!important;min-height:0!important;flex-direction:row!important}
+body.tv50 #viewLiveTv>#tvLeft,body.tv50 #viewLiveTv>#tvRight{height:100%!important;min-height:0!important;overflow:hidden!important}
+body.tv50 #tvLeft>.grid-cols-6{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+body.tv50 #tvSitesPanel{padding:0!important;min-height:0!important}
+body.tv50 #siteCardsGrid,body.tv50 #rankList,body.tv50 #longWaitList{max-height:none!important}
+body.tv50 #tvBottom{grid-template-columns:1fr 1fr!important}
+body.tv50 #tvLeft>div:has(>details){padding:0 3px!important}
 </style></head>
 <body class="antialiased select-none flex flex-col h-screen w-screen overflow-hidden" ondblclick="toggleFS()">
 
@@ -1718,14 +1733,29 @@ function setupTVLayout(){
  installAutoScroll($('#rankList'),rank.querySelector('h3'),'rankScrollToggle','ranking site');
  installAutoScroll(wait,wait.previousElementSibling,'waitScrollToggle','konsumen menunggu di atas satu jam');
 }
+
 function fitSmartTV(){
- const active=window.innerWidth>=1100&&!document.getElementById('viewLiveTv').classList.contains('hidden');
- document.body.classList.toggle('tv50',active);
- if(active){const scale=Math.min(innerWidth/1920,innerHeight/1080);document.body.style.setProperty('width',(innerWidth/scale)+'px','important');document.body.style.setProperty('height',(innerHeight/scale)+'px','important');document.body.style.transform='scale('+scale+')';document.body.style.transformOrigin='top left';}
- else{document.body.style.removeProperty('width');document.body.style.removeProperty('height');document.body.style.removeProperty('transform');}
+ const view=document.getElementById('viewLiveTv');if(!view)return;
+ const w=Math.min(window.innerWidth,document.documentElement.clientWidth||innerWidth);
+ const h=Math.min(window.innerHeight,window.visualViewport?window.visualViewport.height:innerHeight);
+ const active=w>=700&&w>h&&!view.classList.contains('hidden');
+ document.documentElement.classList.toggle('tv-fit',active);document.body.classList.toggle('tv50',active);
+ if(active){
+  const scale=Math.min(w/1920,h/1080);
+  document.body.style.setProperty('width','1920px','important');
+  document.body.style.setProperty('height','1080px','important');
+  document.body.style.transform='scale('+scale+')';document.body.style.transformOrigin='top left';
+  document.body.style.left=Math.max(0,(w-1920*scale)/2)+'px';
+  document.body.style.top=Math.max(0,(h-1080*scale)/2)+'px';
+ }else{['width','height','transform','left','top'].forEach(p=>document.body.style.removeProperty(p));}
 }
-window.addEventListener('resize',fitSmartTV);
-window.addEventListener('DOMContentLoaded',()=>{fitSmartTV();new MutationObserver(fitSmartTV).observe(document.getElementById('viewLiveTv'),{attributes:true,attributeFilter:['class']});});
+function scheduleTVFit(){fitSmartTV();setTimeout(fitSmartTV,200);setTimeout(fitSmartTV,700);}
+window.addEventListener('resize',scheduleTVFit);
+window.addEventListener('orientationchange',scheduleTVFit);
+document.addEventListener('fullscreenchange',scheduleTVFit);
+document.addEventListener('webkitfullscreenchange',scheduleTVFit);
+if(window.visualViewport)window.visualViewport.addEventListener('resize',scheduleTVFit);
+window.addEventListener('DOMContentLoaded',()=>{scheduleTVFit();new MutationObserver(fitSmartTV).observe(document.getElementById('viewLiveTv'),{attributes:true,attributeFilter:['class']});});
 
 /* ═══════════ BOOT INITIALIZATION ═══════════ */
 document.addEventListener("DOMContentLoaded", () => {
