@@ -379,6 +379,64 @@ html,body{height:100vh!important;overflow:hidden!important}body>div.flex-1{min-h
 #siteCardsGrid::-webkit-scrollbar,#rankList::-webkit-scrollbar{display:none}
 }
 @media(max-width:1099px){#siteCardsGrid{max-height:420px;overflow:auto}#rankList{max-height:160px;overflow:auto}}
+
+/* 50-inch TV: Full-HD design canvas, scaled to actual browser viewport. */
+body.tv50{padding:20px!important;box-sizing:border-box;font-size:20px!important}
+body.tv50 header{height:64px!important;min-height:64px!important;padding:8px 12px!important;gap:12px!important}
+body.tv50 header h1{font-size:20px!important}
+body.tv50 header .text-xs,body.tv50 header button,body.tv50 header input{font-size:16px!important}
+body.tv50 #syncSummary{font-size:16px!important;padding:8px 12px!important}
+body.tv50 #viewLiveTv{grid-template-columns:minmax(0,66fr) minmax(0,34fr)}
+body.tv50 #viewLiveTv>#tvLeft{grid-template-rows:128px 34px 28px minmax(260px,1fr) 260px;gap:12px;padding:16px 16px 0 0}
+body.tv50 #tvLeft>.grid-cols-6{gap:10px}
+body.tv50 #tvLeft>.grid-cols-6>div{padding:12px!important}
+body.tv50 #tvLeft>.grid-cols-6>div>div:first-child{font-size:16px!important;line-height:1.3}
+body.tv50 #tvLeft>.grid-cols-6>div>div:last-child{display:none}
+body.tv50 #tvLeft>.grid-cols-6 .text-3xl{font-size:42px!important;line-height:1.2}
+body.tv50 #globalDurations{font-size:20px!important}
+body.tv50 #tvLeft>div:has(>details){font-size:16px!important}
+body.tv50 .site-scroll-heading{font-size:22px;padding-bottom:12px}
+body.tv50 #siteCardsGrid>div{min-height:270px;padding:20px!important;margin-bottom:16px}
+body.tv50 #siteCardsGrid .text-xs,body.tv50 #siteCardsGrid .text-sm{font-size:18px!important}
+body.tv50 #siteCardsGrid [id^=siteSyncBadge]{font-size:16px!important}
+body.tv50 #siteCardsGrid .text-xl{font-size:30px!important}
+body.tv50 #siteCardsGrid .text-2xl{font-size:36px!important}
+body.tv50 #siteCardsGrid>div>div:last-child>div:first-child{display:flex;font-size:18px!important;justify-content:space-between}
+body.tv50 #siteCardsGrid>div>div:last-child>div:first-child b{display:inline;font-size:20px!important}
+body.tv50 #tvBottom{gap:14px}
+body.tv50 #tvBottom>div{padding:16px!important}
+body.tv50 #tvBottom h3,body.tv50 #tvRanking h3,body.tv50 #tvWaitSection h3{font-size:22px!important;margin-bottom:12px!important}
+body.tv50 #tvEfficiency svg{width:88px;height:88px}
+body.tv50 #tvEfficiency svg circle{transform:scale(.92)}
+body.tv50 #tvEfficiency #valSlaTv,body.tv50 #tvEfficiency #valUtilTv{top:28px;font-size:26px!important}
+body.tv50 #tvEfficiency #valSlaTv+div,body.tv50 #tvEfficiency #valUtilTv+div{font-size:16px!important}
+body.tv50 #tvEfficiency #utilExplanation{font-size:14px!important;line-height:1.4}
+body.tv50 #tvThroughput>div:last-child,body.tv50 #tvThroughput #throughputBars .text-xs{font-size:16px!important}
+body.tv50 #tvWaitPanel{grid-template-rows:220px minmax(0,1fr)}
+body.tv50 #tvRanking,body.tv50 #tvWaitSection{padding:16px!important}
+body.tv50 #tvRanking #rankList>div{font-size:20px!important;padding:16px!important;margin-bottom:10px}
+body.tv50 #longWaitList>div{padding:18px!important;margin-top:14px;font-size:24px;line-height:1.4}
+body.tv50 #longWaitList .text-xs{font-size:18px!important}
+body.tv50 .scroll-toggle,body.tv50 #waitScrollToggle{font-size:14px!important;padding:6px 10px}
+body.tv50 #tvWaitSection>div:first-child{align-items:center}
+body.tv50 #siteCardsGrid>div>div:first-child{position:sticky;top:0;z-index:1;background:var(--card);padding:6px 0}
+body.tv50 #tvLeft>.grid-cols-6>div>div:first-child span:first-child{font-size:16px!important}
+body.tv50 #siteCardsGrid .grid-cols-4 .text-\[10px\]{font-size:16px!important}
+
+/* Give per-site monitoring more of the TV canvas. */
+body.tv50 #viewLiveTv{grid-template-columns:minmax(0,72fr) minmax(0,28fr)}
+body.tv50 #viewLiveTv>#tvLeft{grid-template-rows:112px 30px 24px minmax(340px,1fr) 230px;gap:8px}
+body.tv50 .site-scroll-heading{padding-bottom:8px}
+body.tv50 #tvBottom>div{padding:12px!important}
+body.tv50 #tvBottom h3{font-size:20px!important;margin-bottom:8px!important}
+body.tv50 #tvEfficiency svg{width:72px;height:72px}
+body.tv50 #tvEfficiency svg circle{transform:scale(.75)}
+body.tv50 #tvEfficiency #valSlaTv,body.tv50 #tvEfficiency #valUtilTv{top:22px;font-size:24px!important}
+body.tv50 #tvEfficiency #utilExplanation{font-size:14px!important;margin-top:6px!important}
+body.tv50 #tvRanking h3{font-size:20px!important;flex-wrap:wrap}
+body.tv50 #tvWaitSection h3{font-size:20px!important}
+body.tv50 #longWaitList>div>.flex{flex-wrap:wrap}
+body.tv50 #viewLiveTv>#tvLeft{grid-template-rows:128px 30px 24px minmax(340px,1fr) 230px}
 </style></head>
 <body class="antialiased select-none flex flex-col h-screen w-screen overflow-hidden" ondblclick="toggleFS()">
 
@@ -1660,6 +1718,15 @@ function setupTVLayout(){
  installAutoScroll($('#rankList'),rank.querySelector('h3'),'rankScrollToggle','ranking site');
  installAutoScroll(wait,wait.previousElementSibling,'waitScrollToggle','konsumen menunggu di atas satu jam');
 }
+function fitSmartTV(){
+ const active=window.innerWidth>=1100&&!document.getElementById('viewLiveTv').classList.contains('hidden');
+ document.body.classList.toggle('tv50',active);
+ if(active){const scale=Math.min(innerWidth/1920,innerHeight/1080);document.body.style.setProperty('width',(innerWidth/scale)+'px','important');document.body.style.setProperty('height',(innerHeight/scale)+'px','important');document.body.style.transform='scale('+scale+')';document.body.style.transformOrigin='top left';}
+ else{document.body.style.removeProperty('width');document.body.style.removeProperty('height');document.body.style.removeProperty('transform');}
+}
+window.addEventListener('resize',fitSmartTV);
+window.addEventListener('DOMContentLoaded',()=>{fitSmartTV();new MutationObserver(fitSmartTV).observe(document.getElementById('viewLiveTv'),{attributes:true,attributeFilter:['class']});});
+
 /* ═══════════ BOOT INITIALIZATION ═══════════ */
 document.addEventListener("DOMContentLoaded", () => {
   $("#dateFilter").value = selectedDate;
