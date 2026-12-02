@@ -635,7 +635,7 @@ body.tv50 #siteCardsGrid .site-history .sla-bar-scroll svg{width:100%;height:160
         </div>
 
         <div id="globalDurations" class="px-5 py-3 text-sm" style="color:var(--mut)"></div>
-        <div class="px-5 py-3 text-sm" style="color:var(--mut);line-height:1.7"><details><summary style="cursor:pointer">Rumus, kapasitas, dan sumber data</summary>Tunggu = mulai − dibuat · Proses SCL = selesai − mulai · Total unit = selesai − dibuat. Monitoring per site: AVG Tunggu = rata-rata (mulai − dibuat), AVG SCL = rata-rata (selesai − mulai), Total AVG = (AVG Tunggu + AVG SCL) ÷ 2 pada tanggal terpilih. Durasi jam:menit, termasuk waktu booking sebelum hari servis. Status Booking masuk hitungan menunggu hanya setelah tanggal dan jam booking (WIB) tiba. Booking tanpa jadwal valid belum dihitung sebagai menunggu. Nilai kosong/tidak valid tidak diganti angka contoh.<br>Utilitas berjalan = total jam pengerjaan (selesai dan berlangsung) dalam jendela 08.30–17.30 WIB ÷ (teknisi site aktif × waktu kerja yang telah berlalu). JSL 3 teknisi, JTR 2, SLO 1. Total efektif 8 jam per hari. Istirahat 12.30–13.30 WIB dikecualikan dari jam pengerjaan dan kapasitas teknisi. Utilitas diperbarui setiap detik berdasarkan waktu kerja efektif yang sudah berlalu. Waktu sebelum 08.30 dan setelah 17.30 tidak dihitung. Site tanpa pengerjaan tidak masuk pembagi. FBB berhenti pada waktu selesai. Utilitas tidak dibatasi 100%. Pilih satu tanggal; tanggal lampau memakai jendela kerja penuh.<br>Google Sheets: <a href="https://docs.google.com/spreadsheets/d/1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk/edit" target="_blank" rel="noopener">JTR</a> · <a href="https://docs.google.com/spreadsheets/d/1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA/edit?gid=567637719" target="_blank" rel="noopener">JSL</a> · <a href="https://docs.google.com/spreadsheets/d/1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE/edit" target="_blank" rel="noopener">SLO</a>.</details></div><!-- SITE CARDS GRID — Fills Remaining Height -->
+        <div class="px-5 py-3 text-sm" style="color:var(--mut);line-height:1.7"><details><summary style="cursor:pointer">Rumus, kapasitas, dan sumber data</summary>Tunggu = mulai − awal tunggu · Proses SCL = selesai − mulai · Total unit = selesai − awal tunggu. Monitoring per site: AVG Tunggu = rata-rata (mulai − awal tunggu), AVG SCL = rata-rata (selesai − mulai), Total AVG = (AVG Tunggu + AVG SCL) ÷ 2 pada tanggal terpilih. Durasi jam:menit. Awal tunggu booking = check-in/kedatangan aktual; walk-in = dibuat/ambil antrean. Booking tanpa check-in valid belum dihitung menunggu dan durasi tunggunya ditampilkan —. Waktu input booking tidak masuk durasi tunggu. Nilai kosong/tidak valid tidak diganti angka contoh.<br>Utilitas berjalan = total jam pengerjaan (selesai dan berlangsung) dalam jendela 08.30–17.30 WIB ÷ (teknisi site aktif × waktu kerja yang telah berlalu). JSL 3 teknisi, JTR 2, SLO 1. Total efektif 8 jam per hari. Istirahat 12.30–13.30 WIB dikecualikan dari jam pengerjaan dan kapasitas teknisi. Utilitas diperbarui setiap detik berdasarkan waktu kerja efektif yang sudah berlalu. Waktu sebelum 08.30 dan setelah 17.30 tidak dihitung. Site tanpa pengerjaan tidak masuk pembagi. FBB berhenti pada waktu selesai. Utilitas tidak dibatasi 100%. Pilih satu tanggal; tanggal lampau memakai jendela kerja penuh.<br>Google Sheets: <a href="https://docs.google.com/spreadsheets/d/1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk/edit" target="_blank" rel="noopener">JTR</a> · <a href="https://docs.google.com/spreadsheets/d/1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA/edit?gid=567637719" target="_blank" rel="noopener">JSL</a> · <a href="https://docs.google.com/spreadsheets/d/1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE/edit" target="_blank" rel="noopener">SLO</a>.</details></div><!-- SITE CARDS GRID — Fills Remaining Height -->
         <div class="flex-1 px-5 pb-6 pt-1">
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" id="siteCardsGrid">
             <!-- Cabang terhubung -->
@@ -1245,7 +1245,7 @@ function renderDashboard() {
     let stSum = 0, stCnt = 0;
 
     dateRecs.forEach(r => {
-      const tDibuat = r.dibuat;
+      const tDibuat = waitStart(r);
       const tMulai = r.mulai;
       const tSelesai = r.selesai;
 
@@ -1573,7 +1573,7 @@ function showDetailRow(siteKey, recordId) {
   $("#detDone").textContent = fmtDT(r.selesai);
 
   // Kalkulasi durasi sesuai rumus baru:
-  const tDibuat = r.dibuat;
+  const tDibuat = waitStart(r);
   const tMulai = r.mulai;
   const tSelesai = r.selesai;
 
@@ -1737,9 +1737,11 @@ function terminal(r){return ['Selesai','Invoice','Invoiced','FBB'].includes(r.st
 
 function bookingTime(r){const match=String(r.jam||'').trim().match(/^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/);if(!/^\d{4}-\d{2}-\d{2}$/.test(r.tanggal||'')||!match)return NaN;const [h,m,sec]=[Number(match[1]),Number(match[2]),Number(match[3]||0)];if(h>23||m>59||sec>59)return NaN;return Date.parse(r.tanggal+'T'+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0')+'+07:00');}
 
-function waiting(r,now=Date.now()){if(r.status==='Booking'){const scheduled=bookingTime(r);return Number.isFinite(scheduled)&&scheduled<=now;}return ['Hadir','Menunggu','Ambil Antrian'].includes(r.status);}
+function isBooking(r){return String(r.sumber||'').trim().toLowerCase()==='booking'||r.status==='Booking';}
+function waitStart(r){return isBooking(r)?(Number.isFinite(timeStamp(r.checkin))?r.checkin:null):r.dibuat;}
+function waiting(r,now=Date.now()){if(!['Booking','Hadir','Menunggu','Ambil Antrian'].includes(r.status))return false;if(isBooking(r)){const arrived=timeStamp(waitStart(r));return Number.isFinite(arrived)&&arrived<=now;}return true;}
 
-function metrics(rows){let completed=rows.filter(terminal),durations=completed.map(r=>calcMinutesDiff(r.mulai,r.selesai)),valid=durations.filter(v=>v!==null);return {wait:mean(rows.map(r=>calcMinutesDiff(r.dibuat,r.mulai))),scl:mean(rows.map(r=>calcMinutesDiff(r.mulai,r.selesai))),total:mean(rows.map(r=>calcMinutesDiff(r.dibuat,r.selesai))),hours:valid.reduce((a,b)=>a+b,0)/60,valid:valid.length,missing:completed.length-valid.length,sla:valid.length?valid.filter(v=>v<=SLA_MINUTES).length/valid.length*100:null};}
+function metrics(rows){let completed=rows.filter(terminal),durations=completed.map(r=>calcMinutesDiff(r.mulai,r.selesai)),valid=durations.filter(v=>v!==null);return {wait:mean(rows.map(r=>calcMinutesDiff(waitStart(r),r.mulai))),scl:mean(rows.map(r=>calcMinutesDiff(r.mulai,r.selesai))),total:mean(rows.map(r=>calcMinutesDiff(waitStart(r),r.selesai))),hours:valid.reduce((a,b)=>a+b,0)/60,valid:valid.length,missing:completed.length-valid.length,sla:valid.length?valid.filter(v=>v<=SLA_MINUTES).length/valid.length*100:null};}
 
 
 function effectiveWorkHours(begin,end,date){
@@ -1798,9 +1800,9 @@ const all=Object.keys(SITES_CONFIG),bad=all.filter(k=>syncInfo[k].error),pending
 
 for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderBranchRanking(list);renderHourlyCharts();renderHistoryCharts();if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
 
-function liveWait(r){if(!waiting(r)||r.mulai||r.tanggal>todayStr())return null;return calcMinutesDiff(r.dibuat,new Date().toISOString());}
+function liveWait(r){if(!waiting(r)||r.mulai||r.tanggal>todayStr())return null;return calcMinutesDiff(waitStart(r),new Date().toISOString());}
 
-function renderLongWait(list){const a=list.filter(r=>liveWait(r)>60).sort((a,b)=>liveWait(b)-liveWait(a));$('#longWaitCount').textContent=`(${a.length} unit)`;const signature=JSON.stringify(a.map(r=>[r.site,r.id,r.nama,r.plat,r.status,r.no_antrian,r.dibuat]));if(signature===waitScrollSignature){updateLongWaitTimers();return;}waitScrollSignature=signature;const oldScroll=$('#longWaitList').scrollTop;$('#longWaitList').innerHTML=a.length?a.map(r=>`<div class="border border-red-500/30 bg-red-500/10 rounded-lg p-3 cursor-pointer" onclick="showDetailRow('${r.site}','${r.id}')"><div class="flex justify-between gap-2"><b>${esc(r.nama)}</b><b class="text-red-400 long-wait-timer" data-start="${esc(r.dibuat)}">${formatMinutes(liveWait(r))}</b></div><div class="text-xs text-gray-400 mt-1">${r.site} · ${esc(r.no_antrian)} · ${esc(r.plat)} · ${esc(r.status)}</div><div class="text-xs text-gray-400 mt-1">Ambil antrian: ${esc(fmtDT(r.dibuat))}</div></div>`).join(''):'<div class="text-sm text-gray-400 p-3">Tidak ada antrian aktif dengan waktu tunggu terukur &gt; 1 jam.</div>';$('#longWaitList').scrollTop=oldScroll;updateLongWaitTimers();}
+function renderLongWait(list){const a=list.filter(r=>liveWait(r)>60).sort((a,b)=>liveWait(b)-liveWait(a));$('#longWaitCount').textContent=`(${a.length} unit)`;const signature=JSON.stringify(a.map(r=>[r.site,r.id,r.nama,r.plat,r.status,r.no_antrian,waitStart(r)]));if(signature===waitScrollSignature){updateLongWaitTimers();return;}waitScrollSignature=signature;const oldScroll=$('#longWaitList').scrollTop;$('#longWaitList').innerHTML=a.length?a.map(r=>`<div class="border border-red-500/30 bg-red-500/10 rounded-lg p-3 cursor-pointer" onclick="showDetailRow('${r.site}','${r.id}')"><div class="flex justify-between gap-2"><b>${esc(r.nama)}</b><b class="text-red-400 long-wait-timer" data-start="${esc(waitStart(r))}">${formatMinutes(liveWait(r))}</b></div><div class="text-xs text-gray-400 mt-1">${r.site} · ${esc(r.no_antrian)} · ${esc(r.plat)} · ${esc(r.status)}</div><div class="text-xs text-gray-400 mt-1">${isBooking(r)?"Kedatangan booking":"Ambil antrian"}: ${esc(fmtDT(waitStart(r)))}</div></div>`).join(''):'<div class="text-sm text-gray-400 p-3">Tidak ada antrian aktif dengan waktu tunggu terukur &gt; 1 jam.</div>';$('#longWaitList').scrollTop=oldScroll;updateLongWaitTimers();}
 
 function updateLongWaitTimers(){document.querySelectorAll('.long-wait-timer[data-start]').forEach(e=>{const m=calcMinutesDiff(e.dataset.start,new Date().toISOString());e.textContent=m===null?'—':formatDuration(m*60);});}
 
@@ -1812,7 +1814,7 @@ function renderThroughputChart(list){const hours=Array(24).fill(0);list.filter(t
 function siteDurationDetails(rows){
  const m=metrics(rows);
  return [
-  {key:'Wait',label:'AVG Tunggu',value:m.wait,formula:'Rata-rata (mulai - dibuat) dari pasangan waktu valid'},
+  {key:'Wait',label:'AVG Tunggu',value:m.wait,formula:'Rata-rata (mulai - awal tunggu); booking memakai check-in, walk-in memakai dibuat'},
   {key:'Scl',label:'AVG SCL',value:m.scl,formula:'Rata-rata (selesai - mulai) dari pasangan waktu valid'},
   {key:'Total',label:'Total AVG',value:m.wait===null||m.scl===null?null:(m.wait+m.scl)/2,formula:'(AVG Tunggu + AVG SCL) ÷ 2; dihitung sebelum pembulatan tampilan'}
  ];
@@ -1883,6 +1885,7 @@ function renderHistoryCharts(){
  box.innerHTML='<div class="history-title">Tren harian sejak implementasi • '+k+(syncInfo[k].error?' • Data lama':'')+'</div><div class="history-metrics">'+historyTotalBars(points)+historySpark(points,'util','#60a5fa')+'</div><small>Hari ini berjalan • Kosong = tidak ada data valid/pekerjaan • Kapasitas historis memakai '+SITES_CONFIG[k].stalls+' teknisi saat ini</small>';
  }
 }
+
 
 function historyTotalBars(points){
  const valid=points.filter(p=>p.totalAvg!==null),first=valid[0],last=valid.at(-1),change=valid.length>1?last.totalAvg-first.totalAvg:null;
