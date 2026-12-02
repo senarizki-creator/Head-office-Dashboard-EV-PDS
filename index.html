@@ -486,6 +486,22 @@ body.tv50 #siteCardsGrid>div>div:first-child{position:static}.history-title{posi
 body.tv50 #siteCardsGrid .site-history .sla-bar-scroll svg{width:100%;height:160px}
 .site-history .sla-value{fill:var(--ink);font-size:15px;font-weight:700}
 .site-history .sla-date{font-size:14px}
+
+/* Three independent scrolling panels on the right. */
+#tvWaitPanel{display:grid!important;grid-template-rows:minmax(140px,.7fr) minmax(0,1fr) minmax(0,1fr)!important}
+#tvWorkSection{min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:16px;border-top:1px solid var(--line)}
+#tvWorkSection .work-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;flex-shrink:0}
+#tvWorkSection h3{font-size:20px;font-weight:700}
+#longWorkCount{font-size:14px;color:var(--mut)}
+#longWorkList{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
+#longWorkList::-webkit-scrollbar{display:none}
+.work-card{border:1px solid #f59e0b55;background:#f59e0b12;border-radius:8px;padding:14px;margin-bottom:10px;font-size:16px;line-height:1.4}
+.work-card-title{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:22px}
+.work-card-title .long-wait-timer{color:#fbbf24}
+.work-card>div+div{margin-top:5px;color:var(--mut)}
+.work-empty{padding:12px;color:var(--mut);font-size:16px}
+body.tv50 #tvWaitPanel{grid-template-rows:200px minmax(0,1fr) minmax(0,1fr)!important}
+@media(max-width:699px){#tvWaitPanel{height:auto!important;grid-template-rows:auto auto auto!important}#longWorkList{max-height:300px}}
 </style></head>
 <body class="antialiased select-none flex flex-col h-screen w-screen overflow-hidden" ondblclick="toggleFS()">
 
@@ -1792,13 +1808,13 @@ function fetchSiteData(site){if(fetchStatus[site]==='loading')return;const c=SIT
 
 function updateSiteSyncBadge(site){const el=$('#siteSyncBadge_'+site);if(!el)return;const s=fetchStatus[site],info=syncInfo[site];el.textContent=s==='loading'?'Memuat…':s==='error'?(info.last?'Data lama • gagal sync':'Gagal terhubung'):s==='empty'?'Online • kosong':s==='success'?'Online • '+new Date(info.last).toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'}):'Belum tersambung';el.style.color=s==='error'?'#fb7185':s==='loading'?'#fbbf24':'#34d399';el.title=info.error||'Sinkronisasi 30 detik';}
 
-function startClock(){const update=()=>{const d=new Date();if(dateMode==='today'&&selectedDate!==todayStr()){selectedDate=todayStr();$('#dateFilter').value=selectedDate;renderDashboard();}$('#clkTime').textContent=d.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';$('#dateLabel').textContent=d.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});updateLongWaitTimers();renderLiveUtilization(Object.values(rawData).flat().filter(r=>selectedDate==='ALL'||r.tanggal===selectedDate));const minute=Math.floor(Date.now()/60000);if(lastWaitingMinute!==minute){lastWaitingMinute=minute;renderDashboard();}};update();setInterval(update,1000);setInterval(refreshAll,30000);}
+function startClock(){const update=()=>{const d=new Date();if(dateMode==='today'&&selectedDate!==todayStr()){selectedDate=todayStr();$('#dateFilter').value=selectedDate;renderDashboard();}$('#clkTime').textContent=d.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';$('#dateLabel').textContent=d.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});updateLongWaitTimers();renderLongWork(Object.values(rawData).flat().filter(r=>selectedDate==='ALL'||r.tanggal===selectedDate));renderLiveUtilization(Object.values(rawData).flat().filter(r=>selectedDate==='ALL'||r.tanggal===selectedDate));const minute=Math.floor(Date.now()/60000);if(lastWaitingMinute!==minute){lastWaitingMinute=minute;renderDashboard();}};update();setInterval(update,1000);setInterval(refreshAll,30000);}
 
 function renderEfficiencyMetrics(list){const m=metrics(list),u=dailyUtil(list,Object.keys(SITES_CONFIG)),complete=Object.keys(SITES_CONFIG).every(k=>syncInfo[k].last&&!syncInfo[k].error);const gauge=(id,value)=>{$('#val'+id+'Tv').textContent=value===null?'—':value.toFixed(1)+'%';$('#ring'+id+'Tv').style.strokeDashoffset=238.7*(1-Math.min(100,value??0)/100);};gauge('Sla',complete?m.sla:null);gauge('Util',complete?u:null);const top=$('#avgTotalTimeTop');if(top)top.textContent=formatMinutes(m.total);$('#globalDurations').textContent=`Rata-rata Tunggu ${formatMinutes(m.wait)} · Proses SCL ${formatMinutes(m.scl)} · Total ${formatMinutes(m.total)} (jam:menit)`;
 
 const all=Object.keys(SITES_CONFIG),bad=all.filter(k=>syncInfo[k].error),pending=all.filter(k=>!syncInfo[k].last);$('#connectionStatus').textContent=bad.length?'KONEKSI TERGANGGU':pending.length?'MENGHUBUNGKAN':'LIVE · 30 DETIK';$('#connectionStatus').style.color=bad.length?'#fb7185':pending.length?'#fbbf24':'#34d399';$('#syncSummary').textContent=bad.length?`Data ${bad.join(', ')} belum terkini. Angka yang tersedia mungkin parsial; data terakhir dipertahankan.`:pending.length?'Menunggu data: '+pending.join(', '):'Tersambung ke Google Sheets • Pembaruan setiap 30 detik • '+all.map(k=>`${k}: ${rawData[k].length} baris`).join(' · ');
 
-for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderBranchRanking(list);renderHourlyCharts();renderHistoryCharts();if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
+for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderLongWork(list);renderBranchRanking(list);renderHourlyCharts();renderHistoryCharts();if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
 
 function liveWait(r){if(!waiting(r)||r.mulai||r.tanggal>todayStr())return null;return calcMinutesDiff(waitStart(r),new Date().toISOString());}
 
@@ -1832,6 +1848,23 @@ function renderSiteDurations(list){
    note.textContent=d.key==='Total'?'AVG Tunggu + AVG SCL':selectedDate==='ALL'?'Semua tanggal • jam:menit':selectedDate+' • jam:menit';
   }
  }
+}
+
+function liveWork(r,now=Date.now()){
+ if(r.status!=='Dikerjakan'||r.selesai)return null;
+ return calcMinutesDiff(r.mulai,new Date(now).toISOString());
+}
+function renderLongWork(list){
+ const el=$('#longWorkList');if(!el)return;
+ const a=list.filter(r=>liveWork(r)>60).sort((a,b)=>liveWork(b)-liveWork(a));
+ $('#longWorkCount').textContent='('+a.length+' unit)';
+ const signature=JSON.stringify(a.map(r=>[r.site,r.id,r.nama,r.plat,r.no_antrian,r.stall,r.mulai]));
+ if(signature!==workScrollSignature){
+ workScrollSignature=signature;const scroll=el.scrollTop;
+ el.innerHTML=a.length?a.map(r=>'<div class="work-card"><div class="work-card-title"><b>'+esc(r.nama)+'</b><b class="long-wait-timer" data-start="'+esc(r.mulai)+'">'+formatMinutes(liveWork(r))+'</b></div><div>'+esc(r.site)+' · '+esc(r.no_antrian)+' · '+esc(r.plat)+'</div><div>Mulai: '+esc(fmtDT(r.mulai))+(r.stall?' · Stall '+esc(r.stall):'')+'</div></div>').join(''):'<div class="work-empty">Tidak ada pengerjaan aktif di atas 1 jam.</div>';
+ el.scrollTop=scroll;
+ }
+ updateLongWaitTimers();
 }
 
 let implementationStart='';
@@ -1895,7 +1928,7 @@ function historyTotalBars(points){
  return '<div class="history-metric history-sla-bars"><div><b>AVG TOTAL harian • AVG Tunggu + AVG SCL</b><strong style="color:#34d399">'+(last?formatMinutes(last.totalAvg):'—')+'</strong><span>'+(change===null?'Belum cukup pembanding':(change>=0?'+':'−')+Math.abs(change).toFixed(1)+' menit dari nilai awal')+'</span></div><div class="sla-bar-scroll" tabindex="0" aria-label="Grafik batang AVG TOTAL harian"><svg viewBox="0 0 '+width+' 160" style="min-width:'+width+'px" role="img" aria-label="AVG TOTAL harian, satuan jam:menit"><text x="0" y="28">'+formatMinutes(max)+'</text><text x="0" y="78">'+formatMinutes(max/2)+'</text><text x="0" y="128">00:00</text><path d="M45 25 H'+width+' M45 75 H'+width+' M45 125 H'+width+'" stroke="var(--line)" fill="none"/>'+bars+'</svg></div><small>'+(points.length?points[0].date+' s.d. '+points.at(-1).date:'Belum ada data')+' • Jam:menit • — = AVG belum lengkap'+(last?' • Terakhir valid: '+last.date:'')+'</small></div>';
 }
 
-let waitScrollSignature='';
+let waitScrollSignature='',workScrollSignature='';
 const autoScrollStates={};
 function installAutoScroll(el,heading,id,label){
  const button=document.createElement('button');button.id=id;button.type='button';button.className='scroll-toggle';heading.appendChild(button);
@@ -1918,6 +1951,8 @@ function setupTVLayout(){
  for(const [el,id] of [[eff,'tvEfficiency'],[chart,'tvThroughput']]){el.id=id;bottom.appendChild(el);}
  eff.appendChild($('#utilExplanation'));rank.id='tvRanking';sections.prepend(rank);
  const wait=$('#longWaitList');wait.parentElement.id='tvWaitSection';sections.id='tvWaitPanel';
+ const work=document.createElement('section');work.id='tvWorkSection';work.innerHTML='<div class="work-heading"><h3>🔧 Pengerjaan &gt; 1 Jam <span id="longWorkCount">(0 unit)</span></h3></div><div id="longWorkList"></div>';wait.parentElement.after(work);
+ installAutoScroll(work.querySelector('#longWorkList'),work.firstElementChild,'workScrollToggle','pengerjaan di atas satu jam');
  const sites=$('#siteCardsGrid'),sitePanel=sites.parentElement;sitePanel.id='tvSitesPanel';const heading=document.createElement('div');heading.className='site-scroll-heading';heading.innerHTML='<b>Monitoring per site</b>';sitePanel.prepend(heading);
  setupHistoryCharts();
  installAutoScroll(sites,heading,'siteScrollToggle','kartu site');
