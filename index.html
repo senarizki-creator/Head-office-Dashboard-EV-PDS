@@ -502,6 +502,34 @@ body.tv50 #siteCardsGrid .site-history .sla-bar-scroll svg{width:100%;height:160
 .work-empty{padding:12px;color:var(--mut);font-size:16px}
 body.tv50 #tvWaitPanel{grid-template-rows:200px minmax(0,1fr) minmax(0,1fr)!important}
 @media(max-width:699px){#tvWaitPanel{height:auto!important;grid-template-rows:auto auto auto!important}#longWorkList{max-height:300px}}
+
+/* All four sites visible together; only the right-side lists scroll. */
+body #siteCardsGrid,body.tv50 #siteCardsGrid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:10px!important;overflow:hidden!important;height:100%!important;min-height:0!important}
+body #siteCardsGrid>div,body.tv50 #siteCardsGrid>div{min-height:0!important;height:100%!important;margin:0!important;padding:10px 12px!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;overflow:hidden}
+body #siteCardsGrid>div>div:not(:first-child){display:none!important}
+body #siteCardsGrid>div>div:first-child{margin:0 0 5px!important;padding:0!important;flex-shrink:0}
+body #siteCardsGrid>div>div:first-child>div:last-child>span:last-child:not([id]){display:none}
+body #siteCardsGrid .site-history{display:flex!important;flex-direction:column;flex:1;min-height:0;border:0;margin:0;padding:0}
+.compact-counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.compact-counts>div{background:var(--card-sub);border-radius:6px;padding:3px}
+.compact-counts b{display:block;font-size:25px;line-height:1.15}
+.compact-counts span{font-size:14px;color:var(--mut)}
+.compact-chart-title{font-size:14px;font-weight:700;margin:5px 0 0}
+.compact-chart-title span{font-weight:400;color:var(--mut);margin-left:6px}
+.compact-bars{display:flex;gap:24px;flex:1;min-height:0;padding:0 20px}
+.compact-day{flex:1;min-height:0;display:flex;align-items:center;flex-direction:column}
+.compact-day>b{font-size:17px;line-height:20px}
+.compact-track{width:100%;max-width:130px;flex:1;min-height:0;display:flex;align-items:flex-end;border-bottom:1px solid var(--line)}
+.compact-track i{display:block;width:100%;border-radius:4px 4px 0 0}
+.compact-day>span{font-size:14px;line-height:20px;white-space:nowrap;color:var(--mut)}
+body.tv50 #viewLiveTv>#tvLeft{grid-template-rows:110px 26px 22px minmax(450px,1fr) 180px!important}
+body.tv50 #tvBottom>div{padding:10px!important}
+body.tv50 #tvBottom h3{margin-bottom:5px!important;font-size:18px!important}
+body.tv50 #tvEfficiency svg{width:75px!important;height:75px!important}
+body.tv50 #tvEfficiency #valSlaTv,body.tv50 #tvEfficiency #valUtilTv{top:20px!important;font-size:23px!important}
+body.tv50 #tvEfficiency #utilExplanation{font-size:11px!important;line-height:1.2!important;margin-top:4px!important}
+@media(max-width:699px){body #siteCardsGrid{height:auto!important;grid-template-columns:1fr!important;grid-template-rows:none!important;overflow:visible!important}body #siteCardsGrid>div{height:240px!important}}
+body #siteCardsGrid>div>div:first-child>div:not(:first-child){display:none!important} body #siteCardsGrid [id^=siteStatusPill]{display:none!important} body #siteCardsGrid>div>div:first-child>div:first-child{margin-bottom:0!important} body .compact-counts>div{padding:2px!important} body .compact-counts b{font-size:25px!important}
 </style></head>
 <body class="antialiased select-none flex flex-col h-screen w-screen overflow-hidden" ondblclick="toggleFS()">
 
@@ -1869,11 +1897,6 @@ function renderLongWork(list){
 
 let implementationStart='';
 function setupHistoryCharts(){
- const heading=document.querySelector('.site-scroll-heading');
- const label=document.createElement('label');label.className='history-start';label.innerHTML='Tren sejak <input type="date" id="historyStart" aria-label="Tanggal awal implementasi"><button type="button" id="historyAuto">Data awal</button>';
- heading.appendChild(label);
- document.getElementById('historyStart').onchange=e=>{implementationStart=e.target.value;renderHistoryCharts();};
- document.getElementById('historyAuto').onclick=()=>{implementationStart='';document.getElementById('historyStart').value='';renderHistoryCharts();};
  for(const k of Object.keys(SITES_CONFIG)){const box=document.createElement('section');box.className='site-history';box.id='history_'+k;box.onclick=e=>e.stopPropagation();document.getElementById('siteCard_'+k).appendChild(box);}
  const chart=document.getElementById('tvThroughput');chart.querySelector('h3').textContent='Antrian masuk & selesai per jam';
  chart.lastElementChild.id='hourlyLegend';
@@ -1913,12 +1936,16 @@ function historySpark(points,key,color){
  return '<div class="history-metric"><div><b>'+(key==='sla'?'SLA ≤60 menit':'Utilitas efektif')+'</b><strong style="color:'+color+'">'+(last?last[key].toFixed(1)+'%':'—')+'</strong><span>'+(change===null?'Belum cukup pembanding':(change>=0?'+':'')+change.toFixed(1)+' poin persentase')+'</span></div><svg viewBox="0 0 560 90" role="img" aria-label="Tren harian '+key+'"><text x="0" y="15">'+Math.ceil(max)+'%</text><text x="8" y="68">0</text><path d="M30 65 H540" stroke="var(--line)" /><path d="'+path+'" fill="none" stroke="'+color+'" stroke-width="2.5"/>'+dots+'<text x="30" y="86">'+(points[0]?.date||'')+'</text><text x="540" y="86" text-anchor="end">'+(points.at(-1)?.date||'')+'</text></svg><small>'+(last?'Terakhir valid: '+last.date:'Belum ada data valid')+'</small></div>';
 }
 function renderHistoryCharts(){
+ const dates=[yesterdayStr(),todayStr()];
  for(const k of Object.keys(SITES_CONFIG)){
- const box=document.getElementById('history_'+k);if(!box)continue;const points=siteHistory(k);
- box.innerHTML='<div class="history-title">Tren harian sejak implementasi • '+k+(syncInfo[k].error?' • Data lama':'')+'</div><div class="history-metrics">'+historyTotalBars(points)+historySpark(points,'util','#60a5fa')+'</div><small>Hari ini berjalan • Kosong = tidak ada data valid/pekerjaan • Kapasitas historis memakai '+SITES_CONFIG[k].stalls+' teknisi saat ini</small>';
+ const box=document.getElementById('history_'+k);if(!box)continue;
+ const all=rawData[k]||[],rows=all.filter(r=>selectedDate==='ALL'||r.tanggal===selectedDate),ready=!!syncInfo[k].last;
+ const counts=[['Total Antrean',rows.length],['Menunggu',rows.filter(r=>waiting(r)).length],['Proses',rows.filter(r=>r.status==='Dikerjakan').length],['Invoice',rows.filter(r=>['Selesai','Invoice','Invoiced'].includes(r.status)).length]];
+ const points=dates.map(date=>({date,totalAvg:siteDurationDetails(all.filter(r=>r.tanggal===date))[2].value}));
+ const max=Math.max(60,...points.map(p=>p.totalAvg||0));
+ box.innerHTML='<div class="compact-counts">'+counts.map(([label,n])=>'<div><b>'+(ready?n:'—')+'</b><span>'+label+'</span></div>').join('')+'</div><div class="compact-chart-title">AVG TOTAL harian <span>jam:menit</span></div><div class="compact-bars">'+points.map((p,i)=>'<div class="compact-day"><b>'+(ready?formatMinutes(p.totalAvg):'—')+'</b><div class="compact-track"><i style="height:'+(p.totalAvg===null?0:p.totalAvg/max*100)+'%;background:'+SITES_CONFIG[k].color+'"></i></div><span>'+(i?'Hari ini':'Kemarin')+' · '+p.date.slice(8)+'/'+p.date.slice(5,7)+'</span></div>').join('')+'</div>';
  }
 }
-
 
 function historyTotalBars(points){
  const valid=points.filter(p=>p.totalAvg!==null),first=valid[0],last=valid.at(-1),change=valid.length>1?last.totalAvg-first.totalAvg:null;
@@ -1955,7 +1982,7 @@ function setupTVLayout(){
  installAutoScroll(work.querySelector('#longWorkList'),work.firstElementChild,'workScrollToggle','pengerjaan di atas satu jam');
  const sites=$('#siteCardsGrid'),sitePanel=sites.parentElement;sitePanel.id='tvSitesPanel';const heading=document.createElement('div');heading.className='site-scroll-heading';heading.innerHTML='<b>Monitoring per site</b>';sitePanel.prepend(heading);
  setupHistoryCharts();
- installAutoScroll(sites,heading,'siteScrollToggle','kartu site');
+
  installAutoScroll($('#rankList'),rank.querySelector('h3'),'rankScrollToggle','ranking site');
  installAutoScroll(wait,wait.previousElementSibling,'waitScrollToggle','konsumen menunggu di atas satu jam');
 }
