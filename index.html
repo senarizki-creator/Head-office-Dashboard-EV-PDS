@@ -540,6 +540,8 @@ body #siteCardsGrid [id^=siteSyncBadge]{font-size:12px!important}
 body #siteCardsGrid .compact-counts span{font-size:13px!important}
 body #siteCardsGrid .compact-bars{padding:0 8px;gap:12px}
 @media(max-width:699px){body #siteCardsGrid{grid-template-columns:1fr!important}body #siteCardsGrid>div{grid-column:span 1!important}}
+
+.work-service{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}.work-service b{color:var(--ink)}
 </style></head>
 <body class="antialiased select-none flex flex-col h-screen w-screen overflow-hidden" ondblclick="toggleFS()">
 
@@ -1897,10 +1899,10 @@ function renderLongWork(list){
  const el=$('#longWorkList');if(!el)return;
  const a=list.filter(r=>liveWork(r)>60).sort((a,b)=>liveWork(b)-liveWork(a));
  $('#longWorkCount').textContent='('+a.length+' unit)';
- const signature=JSON.stringify(a.map(r=>[r.site,r.id,r.nama,r.plat,r.no_antrian,r.stall,r.mulai]));
+ const signature=JSON.stringify(a.map(r=>[r.site,r.id,r.nama,r.plat,r.no_antrian,r.stall,r.mulai,r.layanan,r.keluhan]));
  if(signature!==workScrollSignature){
  workScrollSignature=signature;const scroll=el.scrollTop;
- el.innerHTML=a.length?a.map(r=>'<div class="work-card"><div class="work-card-title"><b>'+esc(r.nama)+'</b><b class="long-wait-timer" data-start="'+esc(r.mulai)+'">'+formatMinutes(liveWork(r))+'</b></div><div>'+esc(r.site)+' · '+esc(r.no_antrian)+' · '+esc(r.plat)+'</div><div>Mulai: '+esc(fmtDT(r.mulai))+(r.stall?' · Stall '+esc(r.stall):'')+'</div></div>').join(''):'<div class="work-empty">Tidak ada pengerjaan aktif di atas 1 jam.</div>';
+ el.innerHTML=a.length?a.map(r=>'<div class="work-card"><div class="work-card-title"><b>'+esc(r.nama)+'</b><b class="long-wait-timer" data-start="'+esc(r.mulai)+'">'+formatMinutes(liveWork(r))+'</b></div><div>'+esc(r.site)+' · '+esc(r.no_antrian)+' · '+esc(r.plat)+'</div><div class="work-service"><b>Layanan:</b> '+esc(r.layanan||'—')+'</div><div class="work-service"><b>Keluhan:</b> '+esc(r.keluhan||'—')+'</div><div>Mulai: '+esc(fmtDT(r.mulai))+(r.stall?' · Stall '+esc(r.stall):'')+'</div></div>').join(''):'<div class="work-empty">Tidak ada pengerjaan aktif di atas 1 jam.</div>';
  el.scrollTop=scroll;
  }
  updateLongWaitTimers();
