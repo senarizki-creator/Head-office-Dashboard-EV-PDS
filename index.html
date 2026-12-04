@@ -530,6 +530,16 @@ body.tv50 #tvEfficiency #valSlaTv,body.tv50 #tvEfficiency #valUtilTv{top:20px!im
 body.tv50 #tvEfficiency #utilExplanation{font-size:11px!important;line-height:1.2!important;margin-top:4px!important}
 @media(max-width:699px){body #siteCardsGrid{height:auto!important;grid-template-columns:1fr!important;grid-template-rows:none!important;overflow:visible!important}body #siteCardsGrid>div{height:240px!important}}
 body #siteCardsGrid>div>div:first-child>div:not(:first-child){display:none!important} body #siteCardsGrid [id^=siteStatusPill]{display:none!important} body #siteCardsGrid>div>div:first-child>div:first-child{margin-bottom:0!important} body .compact-counts>div{padding:2px!important} body .compact-counts b{font-size:25px!important}
+
+/* Five sites remain visible: three above, two below. */
+body #siteCardsGrid,body.tv50 #siteCardsGrid{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+body #siteCardsGrid>div{grid-column:span 2}
+body #siteCardsGrid>div:nth-child(n+4){grid-column:span 3}
+body #siteCardsGrid>div>div:first-child>div:first-child{flex-wrap:wrap;gap:2px}
+body #siteCardsGrid [id^=siteSyncBadge]{font-size:12px!important}
+body #siteCardsGrid .compact-counts span{font-size:13px!important}
+body #siteCardsGrid .compact-bars{padding:0 8px;gap:12px}
+@media(max-width:699px){body #siteCardsGrid{grid-template-columns:1fr!important}body #siteCardsGrid>div{grid-column:span 1!important}}
 </style></head>
 <body class="antialiased select-none flex flex-col h-screen w-screen overflow-hidden" ondblclick="toggleFS()">
 
@@ -543,7 +553,7 @@ body #siteCardsGrid>div>div:first-child>div:not(:first-child){display:none!impor
           <span>2WHEELS SERVICE CENTER</span>
           <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">ALL SITES</span>
         </h1>
-        <p class="text-[10.5px] text-gray-400 whitespace-nowrap hidden lg:block">Live Operations Control — JTR • JSL • SLO • CDG</p>
+        <p class="text-[10.5px] text-gray-400 whitespace-nowrap hidden lg:block">Live Operations Control — JTR • JSL • SLO • CDG • BDG</p>
       </div>
     </div>
 
@@ -679,7 +689,7 @@ body #siteCardsGrid>div>div:first-child>div:not(:first-child){display:none!impor
         </div>
 
         <div id="globalDurations" class="px-5 py-3 text-sm" style="color:var(--mut)"></div>
-        <div class="px-5 py-3 text-sm" style="color:var(--mut);line-height:1.7"><details><summary style="cursor:pointer">Rumus, kapasitas, dan sumber data</summary>Tunggu = mulai − awal tunggu · Proses SCL = selesai − mulai · Total unit = selesai − awal tunggu. Monitoring per site: AVG Tunggu = rata-rata (mulai − awal tunggu), AVG SCL = rata-rata (selesai − mulai), AVG TOTAL = AVG Tunggu + AVG SCL pada tanggal terpilih. Durasi jam:menit. Awal tunggu booking = check-in/kedatangan aktual; walk-in = dibuat/ambil antrean. Booking tanpa check-in valid belum dihitung menunggu dan durasi tunggunya ditampilkan —. Waktu input booking tidak masuk durasi tunggu. Unit Batal dikecualikan dari penjumlahan durasi dan pembagi semua AVG; jumlah Batal tetap ditampilkan. Nilai kosong/tidak valid tidak diganti angka contoh.<br>Utilitas berjalan = total jam pengerjaan (selesai dan berlangsung) dalam jendela 08.30–17.30 WIB ÷ (teknisi site aktif × waktu kerja yang telah berlalu). JSL 3 teknisi, JTR 2, SLO 1, CDG 6. Total efektif 8 jam per hari. Istirahat 12.30–13.30 WIB dikecualikan dari jam pengerjaan dan kapasitas teknisi. Utilitas diperbarui setiap detik berdasarkan waktu kerja efektif yang sudah berlalu. Waktu sebelum 08.30 dan setelah 17.30 tidak dihitung. Site tanpa pengerjaan tidak masuk pembagi. FBB berhenti pada waktu selesai. Utilitas tidak dibatasi 100%. Pilih satu tanggal; tanggal lampau memakai jendela kerja penuh.<br>Google Sheets: <a href="https://docs.google.com/spreadsheets/d/1goMHlYzyUWcJfztzIQJ_Nrs-W56LliKtZ2VMAs2m4bc/edit" target="_blank" rel="noopener">CDG</a> · <a href="https://docs.google.com/spreadsheets/d/1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk/edit" target="_blank" rel="noopener">JTR</a> · <a href="https://docs.google.com/spreadsheets/d/1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA/edit?gid=567637719" target="_blank" rel="noopener">JSL</a> · <a href="https://docs.google.com/spreadsheets/d/1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE/edit" target="_blank" rel="noopener">SLO</a>.</details></div><!-- SITE CARDS GRID — Fills Remaining Height -->
+        <div class="px-5 py-3 text-sm" style="color:var(--mut);line-height:1.7"><details><summary style="cursor:pointer">Rumus, kapasitas, dan sumber data</summary>Tunggu = mulai − awal tunggu · Proses SCL = selesai − mulai · Total unit = selesai − awal tunggu. Monitoring per site: AVG Tunggu = rata-rata (mulai − awal tunggu), AVG SCL = rata-rata (selesai − mulai), AVG TOTAL = AVG Tunggu + AVG SCL pada tanggal terpilih. Durasi jam:menit. Awal tunggu booking = check-in/kedatangan aktual; walk-in = dibuat/ambil antrean. Booking tanpa check-in valid belum dihitung menunggu dan durasi tunggunya ditampilkan —. Waktu input booking tidak masuk durasi tunggu. Diagram pencapaian AVG SCL = 60 menit ÷ rata-rata durasi SCL valid seluruh unit semua site pada tanggal terpilih × 100%. Nilai dapat melebihi 100%; rata-rata 0 atau kosong ditampilkan —. Unit Batal dikecualikan dari penjumlahan durasi dan pembagi semua AVG; jumlah Batal tetap ditampilkan. Nilai kosong/tidak valid tidak diganti angka contoh.<br>Utilitas berjalan = total jam pengerjaan (selesai dan berlangsung) dalam jendela 08.30–17.30 WIB ÷ (teknisi site aktif × waktu kerja yang telah berlalu). JSL 3 teknisi, JTR 2, SLO 1, CDG 6, BDG 3. Total efektif 8 jam per hari. Istirahat 12.30–13.30 WIB dikecualikan dari jam pengerjaan dan kapasitas teknisi. Utilitas diperbarui setiap detik berdasarkan waktu kerja efektif yang sudah berlalu. Waktu sebelum 08.30 dan setelah 17.30 tidak dihitung. Site tanpa pengerjaan tidak masuk pembagi. FBB berhenti pada waktu selesai. Utilitas tidak dibatasi 100%. Pilih satu tanggal; tanggal lampau memakai jendela kerja penuh.<br>Google Sheets: <a href="https://docs.google.com/spreadsheets/d/1kIvHlpzWk9b1is7CUOo2_d6r1y11SNmDke40CsLqLKE/edit?gid=355883267" target="_blank" rel="noopener">BDG</a> · <a href="https://docs.google.com/spreadsheets/d/1goMHlYzyUWcJfztzIQJ_Nrs-W56LliKtZ2VMAs2m4bc/edit" target="_blank" rel="noopener">CDG</a> · <a href="https://docs.google.com/spreadsheets/d/1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk/edit" target="_blank" rel="noopener">JTR</a> · <a href="https://docs.google.com/spreadsheets/d/1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA/edit?gid=567637719" target="_blank" rel="noopener">JSL</a> · <a href="https://docs.google.com/spreadsheets/d/1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE/edit" target="_blank" rel="noopener">SLO</a>.</details></div><!-- SITE CARDS GRID — Fills Remaining Height -->
         <div class="flex-1 px-5 pb-6 pt-1">
           <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" id="siteCardsGrid">
             <!-- Cabang terhubung -->
@@ -706,8 +716,8 @@ body #siteCardsGrid>div>div:first-child>div:not(:first-child){display:none!impor
                     stroke-dasharray="238.7" stroke-dashoffset="24" stroke-linecap="round" class="progress-ring"/>
                 </svg>
                 <div class="text-2xl font-black text-emerald-400 -mt-16" id="valSlaTv">—</div>
-                <div class="text-xs font-bold text-gray-300 mt-9">SCL ≤ 60 menit</div>
-                <div class="text-[11px] text-gray-500">Acuan template • target &gt; 85%</div>
+                <div class="text-xs font-bold text-gray-300 mt-9">Pencapaian AVG SCL</div>
+                <div class="text-[11px] text-gray-500">60 menit = 100%</div>
               </div>
 
               <!-- Utilitas Mekanik Gauge -->
@@ -779,7 +789,7 @@ body #siteCardsGrid>div>div:first-child>div:not(:first-child){display:none!impor
             <!-- Site Filter Tabs -->
             <div class="flex items-center gap-1 p-1 rounded-lg border" style="background:var(--card-sub);border-color:var(--line)">
               <button onclick="setTableSiteFilter('ALL')" id="tabSite_ALL" class="px-3 py-1 rounded-md text-xs font-bold bg-blue-600 text-white">SEMUA</button>
-              
+              <button onclick="setTableSiteFilter('BDG')" id="tabSite_BDG" class="px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white">BDG</button>
               <button onclick="setTableSiteFilter('JTR')" id="tabSite_JTR" class="px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white">JTR</button>
               <button onclick="setTableSiteFilter('JSL')" id="tabSite_JSL" class="px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white">JSL</button>
               <button onclick="setTableSiteFilter('CDG')" id="tabSite_CDG" class="px-3 py-1 rounded-md text-xs font-bold text-gray-400 hover:text-white">CDG</button>
@@ -822,7 +832,7 @@ body #siteCardsGrid>div>div:first-child>div:not(:first-child){display:none!impor
                 <th class="p-1">
                   <select class="filter-select" onchange="setHeaderFilter('site', this.value)">
                     <option value="">Semua</option>
-                    
+                    <option value="BDG">BDG</option>
                     <option value="JTR">JTR</option>
                     <option value="JSL">JSL</option>
                     <option value="CDG">CDG</option>
@@ -989,7 +999,7 @@ body #siteCardsGrid>div>div:first-child>div:not(:first-child){display:none!impor
 
 <script>
 /* ═══════════ KONFIGURASI 4 CABANG ═══════════ */
-const SITES_CONFIG = {"JTR": {"name": "Jakarta Timur", "sheetId": "1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk", "color": "#10B981", "stalls": 2}, "JSL": {"name": "Jakarta Selatan", "sheetId": "1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA", "gid": "567637719", "color": "#F59E0B", "stalls": 3}, "SLO": {"name": "Solo", "sheetId": "1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE", "color": "#8B5CF6", "stalls": 1}, "CDG": {"name": "Cideng", "sheetId": "1goMHlYzyUWcJfztzIQJ_Nrs-W56LliKtZ2VMAs2m4bc", "color": "#EC4899", "stalls": 6}};
+const SITES_CONFIG = {"JTR": {"name": "Jakarta Timur", "sheetId": "1-LNdYmIj1LyC9Q67ibkzPQtzMGLsfiAJT_fdZPIpoLk", "color": "#10B981", "stalls": 2}, "JSL": {"name": "Jakarta Selatan", "sheetId": "1yvMpiVM7i2KRxlDxUFNfIKLryrsPxd3x0yKr3IBU3zA", "gid": "567637719", "color": "#F59E0B", "stalls": 3}, "SLO": {"name": "Solo", "sheetId": "1q8bw7iOqlSK2OW_2k7b5_nyOfrEgd2TiytNfy7Yh9KE", "color": "#8B5CF6", "stalls": 1}, "CDG": {"name": "Cideng", "sheetId": "1goMHlYzyUWcJfztzIQJ_Nrs-W56LliKtZ2VMAs2m4bc", "color": "#EC4899", "stalls": 6}, "BDG": {"name": "Bandung", "sheetId": "1kIvHlpzWk9b1is7CUOo2_d6r1y11SNmDke40CsLqLKE", "gid": "355883267", "color": "#3B82F6", "stalls": 3}};
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1001,8 +1011,8 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 
 
 /* ═══════════ STATE ═══════════ */
-let rawData = {JTR:[],JSL:[],SLO:[],CDG:[]};
-let fetchStatus = {JTR:"idle",JSL:"idle",SLO:"idle",CDG:"idle"};
+let rawData = {JTR:[],JSL:[],SLO:[],CDG:[],BDG:[]};
+let fetchStatus = {JTR:"idle",JSL:"idle",SLO:"idle",CDG:"idle",BDG:"idle"};
 let selectedDate = todayStr();
 let selectedTableSite = "ALL";
 let searchQuery = "";
@@ -1838,7 +1848,8 @@ function updateSiteSyncBadge(site){const el=$('#siteSyncBadge_'+site);if(!el)ret
 
 function startClock(){const update=()=>{const d=new Date();if(dateMode==='today'&&selectedDate!==todayStr()){selectedDate=todayStr();$('#dateFilter').value=selectedDate;renderDashboard();}$('#clkTime').textContent=d.toLocaleTimeString('id-ID',{timeZone:'Asia/Jakarta'})+' WIB';$('#dateLabel').textContent=d.toLocaleDateString('id-ID',{timeZone:'Asia/Jakarta'});updateLongWaitTimers();renderLongWork(Object.values(rawData).flat().filter(r=>selectedDate==='ALL'||r.tanggal===selectedDate));renderLiveUtilization(Object.values(rawData).flat().filter(r=>selectedDate==='ALL'||r.tanggal===selectedDate));const minute=Math.floor(Date.now()/60000);if(lastWaitingMinute!==minute){lastWaitingMinute=minute;renderDashboard();}};update();setInterval(update,1000);setInterval(refreshAll,30000);}
 
-function renderEfficiencyMetrics(list){const m=metrics(list),u=dailyUtil(list,Object.keys(SITES_CONFIG)),complete=Object.keys(SITES_CONFIG).every(k=>syncInfo[k].last&&!syncInfo[k].error);const gauge=(id,value)=>{$('#val'+id+'Tv').textContent=value===null?'—':value.toFixed(1)+'%';$('#ring'+id+'Tv').style.strokeDashoffset=238.7*(1-Math.min(100,value??0)/100);};gauge('Sla',complete?m.sla:null);gauge('Util',complete?u:null);const top=$('#avgTotalTimeTop');if(top)top.textContent=formatMinutes(m.total);$('#globalDurations').textContent=`Rata-rata Tunggu ${formatMinutes(m.wait)} · Proses SCL ${formatMinutes(m.scl)} · Total ${formatMinutes(m.total)} (jam:menit)`;
+function sclAchievement(avg){return Number.isFinite(avg)&&avg>0?60/avg*100:null;}
+function renderEfficiencyMetrics(list){const m=metrics(list),u=dailyUtil(list,Object.keys(SITES_CONFIG)),complete=Object.keys(SITES_CONFIG).every(k=>syncInfo[k].last&&!syncInfo[k].error);const gauge=(id,value)=>{$('#val'+id+'Tv').textContent=value===null?'—':value.toFixed(1)+'%';$('#ring'+id+'Tv').style.strokeDashoffset=238.7*(1-Math.min(100,value??0)/100);};gauge('Sla',complete?sclAchievement(m.scl):null);$('#valSlaTv').title='60 ÷ AVG SCL seluruh unit × 100% • AVG SCL: '+formatMinutes(m.scl)+' (jam:menit)';gauge('Util',complete?u:null);const top=$('#avgTotalTimeTop');if(top)top.textContent=formatMinutes(m.total);$('#globalDurations').textContent=`Rata-rata Tunggu ${formatMinutes(m.wait)} · Proses SCL ${formatMinutes(m.scl)} · Total ${formatMinutes(m.total)} (jam:menit)`;
 
 const all=Object.keys(SITES_CONFIG),bad=all.filter(k=>syncInfo[k].error),pending=all.filter(k=>!syncInfo[k].last);$('#connectionStatus').textContent=bad.length?'KONEKSI TERGANGGU':pending.length?'MENGHUBUNGKAN':'LIVE · 30 DETIK';$('#connectionStatus').style.color=bad.length?'#fb7185':pending.length?'#fbbf24':'#34d399';$('#syncSummary').textContent=bad.length?`Data ${bad.join(', ')} belum terkini. Angka yang tersedia mungkin parsial; data terakhir dipertahankan.`:pending.length?'Menunggu data: '+pending.join(', '):'Tersambung ke Google Sheets • Pembaruan setiap 30 detik • '+all.map(k=>`${k}: ${rawData[k].length} baris`).join(' · ');
 
