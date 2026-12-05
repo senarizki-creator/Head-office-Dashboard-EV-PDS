@@ -542,6 +542,30 @@ body #siteCardsGrid .compact-bars{padding:0 8px;gap:12px}
 @media(max-width:699px){body #siteCardsGrid{grid-template-columns:1fr!important}body #siteCardsGrid>div{grid-column:span 1!important}}
 
 .work-service{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}.work-service b{color:var(--ink)}
+
+#viewPerformance{flex:1;min-height:0;overflow:auto;padding:24px;color:var(--ink)}
+#viewPerformance.hidden{display:none!important}
+#viewPerformance h2{font-size:26px;font-weight:700;margin-bottom:8px}
+#viewPerformance p{color:var(--mut)}
+.performance-filters{display:grid;grid-template-columns:1fr 2fr;gap:18px;margin:20px 0}
+.performance-filters fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:16px}
+.performance-filters legend{padding:0 8px;font-size:18px;font-weight:700}
+#performanceSites,#performanceDates{display:flex;flex-wrap:wrap;gap:10px;max-height:210px;overflow:auto}
+.performance-filters label{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--card-sub);border:1px solid var(--line);border-radius:6px;font-size:16px}
+.performance-filters input{width:18px;height:18px;accent-color:#10b981}
+#viewPerformance button{border:1px solid var(--line);border-radius:6px;padding:8px 14px;margin:12px 8px 0 0;font-size:16px}
+.performance-actions{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}
+#performanceDownload,.performance-active{background:#047857!important;color:white!important}
+#performanceDownload:disabled{opacity:.4;cursor:not-allowed}
+#performancePreview{overflow:auto;max-height:50vh;border:1px solid var(--line);border-radius:8px}
+#performancePreview table{border-collapse:collapse;width:100%;font-size:14px}
+#performancePreview th,#performancePreview td{padding:10px 12px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:left}
+#performancePreview th{position:sticky;top:0;background:var(--card);z-index:1}
+body:has(#viewPerformance:not(.hidden)){cursor:auto!important}
+body:has(#viewPerformance:not(.hidden)) header{flex-wrap:wrap!important;height:auto!important;min-height:64px}
+body.tv50 header{gap:6px!important}
+body.tv50 header h1{font-size:18px!important}
+@media(max-width:700px){.performance-filters{grid-template-columns:1fr}.performance-actions{flex-direction:column;align-items:stretch}}
 </style></head>
 <body class="antialiased select-none flex flex-col h-screen w-screen overflow-hidden" ondblclick="toggleFS()">
 
@@ -1108,7 +1132,9 @@ function switchMainView(viewName) {
     viewTv.classList.add("hidden");
     viewTable.classList.remove("hidden");
   }
-  renderDashboard();
+  const performance = document.getElementById('viewPerformance');
+  if(performance){performance.classList.toggle('hidden',viewName!=='performance');document.getElementById('btnViewPerformance').classList.toggle('performance-active',viewName==='performance');if(viewName==='performance'){viewTv.classList.add('hidden');viewTable.classList.add('hidden');btnTable.classList.remove('bg-blue-600');}}
+  renderDashboard();renderPerformance();scheduleTVFit();
 }
 
 /* Quick Date Selector */
@@ -1855,7 +1881,7 @@ function renderEfficiencyMetrics(list){const m=metrics(list),u=dailyUtil(list,Ob
 
 const all=Object.keys(SITES_CONFIG),bad=all.filter(k=>syncInfo[k].error),pending=all.filter(k=>!syncInfo[k].last);$('#connectionStatus').textContent=bad.length?'KONEKSI TERGANGGU':pending.length?'MENGHUBUNGKAN':'LIVE · 30 DETIK';$('#connectionStatus').style.color=bad.length?'#fb7185':pending.length?'#fbbf24':'#34d399';$('#syncSummary').textContent=bad.length?`Data ${bad.join(', ')} belum terkini. Angka yang tersedia mungkin parsial; data terakhir dipertahankan.`:pending.length?'Menunggu data: '+pending.join(', '):'Tersambung ke Google Sheets • Pembaruan setiap 30 detik • '+all.map(k=>`${k}: ${rawData[k].length} baris`).join(' · ');
 
-for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderLongWork(list);renderBranchRanking(list);renderHourlyCharts();renderHistoryCharts();if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
+for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderLongWork(list);renderBranchRanking(list);renderHourlyCharts();renderHistoryCharts();renderPerformance();if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
 
 function liveWait(r){if(!waiting(r)||r.mulai||r.tanggal>todayStr())return null;return calcMinutesDiff(waitStart(r),new Date().toISOString());}
 
@@ -1968,6 +1994,51 @@ function historyTotalBars(points){
  return '<div class="history-metric history-sla-bars"><div><b>AVG TOTAL harian • AVG Tunggu + AVG SCL</b><strong style="color:#34d399">'+(last?formatMinutes(last.totalAvg):'—')+'</strong><span>'+(change===null?'Belum cukup pembanding':(change>=0?'+':'−')+Math.abs(change).toFixed(1)+' menit dari nilai awal')+'</span></div><div class="sla-bar-scroll" tabindex="0" aria-label="Grafik batang AVG TOTAL harian"><svg viewBox="0 0 '+width+' 160" style="min-width:'+width+'px" role="img" aria-label="AVG TOTAL harian, satuan jam:menit"><text x="0" y="28">'+formatMinutes(max)+'</text><text x="0" y="78">'+formatMinutes(max/2)+'</text><text x="0" y="128">00:00</text><path d="M45 25 H'+width+' M45 75 H'+width+' M45 125 H'+width+'" stroke="var(--line)" fill="none"/>'+bars+'</svg></div><small>'+(points.length?points[0].date+' s.d. '+points.at(-1).date:'Belum ada data')+' • Jam:menit • — = AVG belum lengkap'+(last?' • Terakhir valid: '+last.date:'')+'</small></div>';
 }
 
+const performanceSelection={sites:new Set(Object.keys(SITES_CONFIG)),dates:new Set([todayStr()])};
+const performanceHeaders=['Tanggal','Site','Total antrean','Menunggu saat ini','Proses saat ini','Invoice / selesai','FBB','Batal','Booking','AVG Tunggu (menit)','AVG SCL (menit)','AVG TOTAL (menit)','Pencapaian AVG SCL (%)','SCL ≤60 menit (%)','Utilitas (%)','Teknisi','Jam aktif efektif','Kapasitas jam efektif','Kualitas data','Sinkron terakhir WIB'];
+function performanceRows(now=Date.now()){
+ const result=[],today=wibDate(now),num=v=>v===null||!Number.isFinite(v)?null:Math.round(v*100)/100;
+ for(const date of [...performanceSelection.dates].sort())for(const k of Object.keys(SITES_CONFIG).filter(k=>performanceSelection.sites.has(k))){
+ const rows=(rawData[k]||[]).filter(r=>r.tanggal===date),m=metrics(rows),u=utilizationStats(rows,[k],now,date),info=syncInfo[k],ready=!!info.last;
+ const openPast=date<today&&rows.some(r=>r.status!=='Batal'&&!terminal(r)&&Number.isFinite(timeStamp(r.mulai))&&!r.selesai);
+ const quality=!ready?'Belum tersambung':info.error?'Data terakhir; sinkron gagal':!rows.length?'Tidak ada data':openPast?'Pekerjaan lampau belum selesai; utilitas kosong':date===today?'Hari ini berjalan':'Data tersedia';
+ const count=n=>ready?n:null;
+ result.push([date,k,count(rows.length),count(rows.filter(r=>waiting(r,now)).length),count(rows.filter(r=>r.status==='Dikerjakan').length),count(rows.filter(r=>['Selesai','Invoice','Invoiced'].includes(r.status)).length),count(rows.filter(r=>r.status==='FBB').length),count(rows.filter(r=>r.status==='Batal').length),count(rows.filter(r=>r.status==='Booking').length),num(m.wait),num(m.scl),num(siteDurationDetails(rows)[2].value),num(sclAchievement(m.scl)),num(m.sla),openPast?null:num(u.value),SITES_CONFIG[k].stalls,ready&&rows.length&&!openPast?num(u.busy):null,ready&&rows.length&&!openPast?num(u.hours):null,quality,info.last?fmtDT(new Date(info.last).toISOString()):'—']);
+ }
+ return result;
+}
+function fillPerformanceChoices(){
+ const dates=[...new Set([todayStr(),...Object.values(rawData).flat().map(r=>r.tanggal)])].filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).sort().reverse();
+ const signature=dates.join('|');const box=document.getElementById('performanceDates');
+ if(box.dataset.signature!==signature){box.dataset.signature=signature;box.innerHTML=dates.map(d=>'<label><input type="checkbox" value="'+d+'" '+(performanceSelection.dates.has(d)?'checked':'')+'> '+d.split('-').reverse().join('/')+'</label>').join('');}
+}
+function renderPerformance(){
+ const panel=document.getElementById('viewPerformance');if(!panel||currentMainView!=='performance')return;
+ fillPerformanceChoices();const rows=performanceRows();
+ document.getElementById('performanceSummary').textContent=performanceSelection.sites.size+' site × '+performanceSelection.dates.size+' tanggal • '+rows.length+' baris ringkasan. Data mengikuti status terbaru; hari ini masih berjalan.';
+ document.getElementById('performanceDownload').disabled=!rows.length;
+ document.getElementById('performancePreview').innerHTML='<table><thead><tr>'+performanceHeaders.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v===null?'—':String(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+}
+function exportPerformance(){
+ const rows=performanceRows();if(!rows.length)return;
+ const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet([performanceHeaders,...rows]);
+ ws['!cols']=performanceHeaders.map((h,i)=>({wch:i===18?46:Math.max(15,Math.min(28,h.length+2))}));
+ ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:performanceHeaders.length-1}})};
+ XLSX.utils.book_append_sheet(wb,ws,'Performa per hari');
+ const notes=[['Keterangan','Aturan'],['Diekspor WIB',fmtDT(new Date().toISOString())],['Site terpilih',[...performanceSelection.sites].join(', ')],['Tanggal terpilih',[...performanceSelection.dates].sort().join(', ')],['Durasi','Angka menit desimal; kosong berarti tidak ada pasangan waktu valid.'],['AVG Tunggu','Rata-rata mulai − awal tunggu. Booking memakai check-in; walk-in memakai dibuat.'],['AVG SCL','Rata-rata selesai − mulai dari pasangan waktu valid.'],['AVG TOTAL','AVG Tunggu + AVG SCL.'],['Batal','Dikecualikan dari seluruh AVG dan utilitas; tetap tercatat pada jumlah antrean dan Batal.'],['Pencapaian AVG SCL','60 ÷ AVG SCL × 100%; dapat melebihi 100%. AVG nol/kosong menghasilkan sel kosong.'],['SCL ≤60 menit','Persentase unit selesai/FBB dengan durasi SCL valid ≤60 menit.'],['Utilitas','Jam aktif efektif ÷ kapasitas jam efektif × 100%. Jam 08.30–17.30 WIB, istirahat 12.30–13.30; efektif 8 jam.'],['Kapasitas','Teknisi site aktif × jam efektif berlalu (hari ini); hari lampau memakai shift penuh. Site tanpa pengerjaan tidak masuk pembagi.'],['Utilitas historis','Kosong bila pekerjaan lampau belum selesai atau waktu tidak lengkap; kapasitas memakai jumlah teknisi saat ini.'],['Status','Jumlah status merupakan kondisi terbaru data untuk tanggal servis, bukan rekonstruksi status pada masa lampau.'],['Kualitas data','Data lama atau gagal sinkron diberi keterangan; periksa kolom Kualitas data dan Sinkron terakhir WIB.']];
+ const rules=XLSX.utils.aoa_to_sheet(notes);rules['!cols']=[{wch:25},{wch:110}];XLSX.utils.book_append_sheet(wb,rules,'Rumus dan catatan');
+ XLSX.writeFile(wb,'Performa_Dashboard_'+todayStr()+'.xlsx');
+}
+function setupPerformanceTab(){
+ const btn=document.createElement('button');btn.id='btnViewPerformance';btn.type='button';btn.className='px-3 py-1.5 rounded-lg text-xs font-bold';btn.textContent='Unduh Performa';btn.onclick=()=>switchMainView('performance');document.getElementById('btnViewTable').after(btn);
+ const panel=document.createElement('section');panel.id='viewPerformance';panel.className='hidden';
+ panel.innerHTML='<h2>Unduh Performa Dashboard</h2><p>Pilih beberapa site dan tanggal, periksa pratinjau, lalu unduh Excel. Pilihan di sini terpisah dari filter Live TV.</p><div class="performance-filters"><fieldset><legend>Site</legend><div id="performanceSites">'+Object.keys(SITES_CONFIG).map(k=>'<label><input type="checkbox" value="'+k+'" checked> '+k+' · '+esc(SITES_CONFIG[k].name)+'</label>').join('')+'</div><button data-selection="sites" data-all="1">Pilih semua</button><button data-selection="sites" data-all="0">Kosongkan</button></fieldset><fieldset><legend>Tanggal servis</legend><div id="performanceDates"></div><button data-selection="dates" data-all="1">Pilih semua</button><button data-selection="dates" data-all="0">Kosongkan</button></fieldset></div><div class="performance-actions"><p id="performanceSummary"></p><button id="performanceDownload">Unduh Excel (.xlsx)</button></div><div id="performancePreview"></div>';
+ document.getElementById('viewTable').after(panel);
+ for(const [id,key] of [['performanceSites','sites'],['performanceDates','dates']])document.getElementById(id).onchange=e=>{if(e.target.type!=='checkbox')return;performanceSelection[key][e.target.checked?'add':'delete'](e.target.value);renderPerformance();};
+ panel.querySelectorAll('[data-selection]').forEach(b=>b.onclick=()=>{const key=b.dataset.selection,all=b.dataset.all==='1',box=document.getElementById(key==='sites'?'performanceSites':'performanceDates');performanceSelection[key].clear();box.querySelectorAll('input').forEach(c=>{c.checked=all;if(all)performanceSelection[key].add(c.value);});renderPerformance();});
+ document.getElementById('performanceDownload').onclick=exportPerformance;
+}
+
 let waitScrollSignature='',workScrollSignature='';
 const autoScrollStates={};
 function installAutoScroll(el,heading,id,label){
@@ -2028,6 +2099,7 @@ document.addEventListener("DOMContentLoaded", () => {
   $("#dateFilter").value = selectedDate;
   renderSiteCards();
   setupTVLayout();
+  setupPerformanceTab();
   refreshAll();
   startClock();
 });
