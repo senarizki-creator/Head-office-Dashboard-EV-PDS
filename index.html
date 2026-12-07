@@ -1371,11 +1371,11 @@ function renderDashboard() {
         if (w != null) { swSum += w; swCnt++; }
       }
       if (tSelesai && tMulai) {
-        const s = calcMinutesDiff(tMulai, tSelesai);
+        const s = sclMinutes(r,tSelesai);
         if (s != null) { ssSum += s; ssCnt++; }
       }
       if (tSelesai && tDibuat) {
-        const t = calcMinutesDiff(tDibuat, tSelesai);
+        const t = totalServiceMinutes(r);
         if (t != null) { stSum += t; stCnt++; }
       }
     });
@@ -1698,10 +1698,10 @@ function showDetailRow(siteKey, recordId) {
   if (elWaitDur) elWaitDur.textContent = (tMulai && tDibuat) ? formatMinutes(calcMinutesDiff(tDibuat, tMulai)) : (waiting(r) && tDibuat ? formatMinutes(calcMinutesDiff(tDibuat, new Date().toISOString())) + " (Berjalan)" : "—");
 
   const elSclDur = $("#detSclDur");
-  if (elSclDur) elSclDur.textContent = (tSelesai && tMulai) ? formatMinutes(calcMinutesDiff(tMulai, tSelesai)) : (!terminal(r) && r.status!=="Batal" && tMulai ? formatMinutes(calcMinutesDiff(tMulai, new Date().toISOString())) + " (Berjalan)" : "—");
+  if (elSclDur) elSclDur.textContent = (tSelesai && tMulai) ? formatMinutes(sclMinutes(r,tSelesai)) : (!terminal(r) && r.status!=="Batal" && tMulai ? formatMinutes(sclMinutes(r,new Date().toISOString())) + " (Berjalan)" : "—");
 
   const elTotDur = $("#detTotDur");
-  if (elTotDur) elTotDur.textContent = (tSelesai && tDibuat) ? formatMinutes(calcMinutesDiff(tDibuat, tSelesai)) : (!terminal(r) && r.status!=="Batal" && tDibuat ? formatMinutes(calcMinutesDiff(tDibuat, new Date().toISOString())) + " (Berjalan)" : "—");
+  if (elTotDur) elTotDur.textContent = (tSelesai && tDibuat) ? formatMinutes(totalServiceMinutes(r)) : (!terminal(r) && r.status!=="Batal" && tDibuat ? formatMinutes(calcMinutesDiff(tDibuat, new Date().toISOString())) + " (Berjalan)" : "—");
 
   $("#modalDetail").classList.remove("hide");
 }
@@ -1826,6 +1826,44 @@ function renderKpiModal() {
   tbody.innerHTML = rowsHtml;
 }
 
+const stallBreaks=Object.fromEntries(Object.keys(SITES_CONFIG).map(k=>[k,{state:null,last:0,error:'',loading:false}]));
+function normalizeStall(value){return String(value||'').trim().toLowerCase().replace(/\s+/g,' ');}
+function breakIntervals(r,begin,end){
+ if(!Number.isFinite(begin)||!Number.isFinite(end)||end<=begin)return [];
+ const state=stallBreaks[r.site]?.state;if(!state)return [];
+ const key=Object.keys(state.stalls||{}).find(k=>normalizeStall(k)===normalizeStall(r.stall));
+ const sources=[state,...(key?[state.stalls[key]]:[])],intervals=[];
+ for(const s of sources){
+  const history=Array.isArray(s.history)?s.history:[];
+  for(const h of [...history,...(s.active&&s.startedAt?[{start:s.startedAt,end:new Date(end).toISOString()}]:[])]){
+   const a=Math.max(begin,timeStamp(h.start)),b=Math.min(end,timeStamp(h.end));if(Number.isFinite(a)&&Number.isFinite(b)&&b>a)intervals.push([a,b]);
+  }
+ }
+ intervals.sort((a,b)=>a[0]-b[0]);const merged=[];
+ for(const pair of intervals){const last=merged[merged.length-1];if(last&&pair[0]<=last[1])last[1]=Math.max(last[1],pair[1]);else merged.push(pair.slice());}return merged;
+}
+function sclMinutes(r,end=r.selesai){const gross=calcMinutesDiff(r.mulai,end);if(gross===null)return null;return Math.max(0,gross-breakIntervals(r,timeStamp(r.mulai),timeStamp(end)).reduce((sum,[a,b])=>sum+(b-a)/60000,0));}
+function stallIsResting(r,now=Date.now()){const state=stallBreaks[r.site]?.state;const key=Object.keys(state?.stalls||{}).find(k=>normalizeStall(k)===normalizeStall(r.stall));return [state,key?state.stalls[key]:null].some(s=>s?.active&&Number.isFinite(timeStamp(s.startedAt))&&timeStamp(s.startedAt)<=now);}
+function totalServiceMinutes(r){const gross=calcMinutesDiff(waitStart(r),r.selesai);if(gross===null)return null;return Math.max(0,gross-breakIntervals(r,timeStamp(r.mulai),timeStamp(r.selesai)).reduce((sum,[a,b])=>sum+(b-a)/60000,0));}
+function parseBreakSettings(data,site){
+ if(data.status!=='ok'||!data.table)throw Error('Pengaturan tidak dapat dibaca');
+ for(const row of data.table.rows||[]){const cells=row.c||[];if(String(cells[0]?.v||'').trim().toUpperCase()!==site)continue;const settings=JSON.parse(String(cells[1]?.v||'{}'));return settings.breakState||{};}
+ throw Error('Pengaturan site tidak ditemukan');
+}
+function fetchBreakData(site){
+ const info=stallBreaks[site];if(info.loading)return;info.loading=true;
+ const callback='break_'+site+'_'+Date.now(),script=document.createElement('script');let ended=false;
+ const finish=(error)=>{if(ended)return;ended=true;clearTimeout(timer);script.remove();window[callback]=()=>{};setTimeout(()=>delete window[callback],60000);info.loading=false;info.error=error||'';fetchSiteData(site);};
+ const timer=setTimeout(()=>finish('Sinkron istirahat gagal'),20000);
+ window[callback]=data=>{try{info.state=parseBreakSettings(data,site);info.last=Date.now();finish('');}catch(e){finish(e.message);}};
+ script.onerror=()=>finish('Sinkron istirahat gagal');
+ script.src='https://docs.google.com/spreadsheets/d/'+SITES_CONFIG[site].sheetId+'/gviz/tq?'+new URLSearchParams({sheet:'Pengaturan',headers:'0',tqx:'out:json;responseHandler:'+callback,t:String(Date.now())});document.body.appendChild(script);
+}
+function renderBreakSync(){
+ const host=document.getElementById('syncSummary');if(!host)return;let el=document.getElementById('breakSyncNote');if(!el){el=document.createElement('span');el.id='breakSyncNote';host.appendChild(el);}
+ const failed=Object.keys(stallBreaks).filter(k=>stallBreaks[k].error);el.textContent=failed.length?' • Istirahat '+failed.join(', ')+': gagal sinkron; durasi belum terverifikasi':'';el.style.color='#f59e0b';
+}
+
 const SOURCE_COLUMNS=['site','id','tanggal','no_antrian','nama','hp','plat','model','layanan','keluhan','sumber','status','stall','checkin','mulai','selesai','dibuat','upd','jam'];
 
 const syncInfo=Object.fromEntries(Object.keys(SITES_CONFIG).map(k=>[k,{last:null,error:'',shifted:0,rejected:0,otherSites:0}]));
@@ -1858,7 +1896,7 @@ function isBooking(r){return String(r.sumber||'').trim().toLowerCase()==='bookin
 function waitStart(r){return isBooking(r)?(Number.isFinite(timeStamp(r.checkin))?r.checkin:null):r.dibuat;}
 function waiting(r,now=Date.now()){if(!['Booking','Hadir','Menunggu','Ambil Antrian'].includes(r.status))return false;if(isBooking(r)){const arrived=timeStamp(waitStart(r));return Number.isFinite(arrived)&&arrived<=now;}return true;}
 
-function metrics(rows){rows=rows.filter(r=>r.status!=='Batal');let completed=rows.filter(terminal),durations=completed.map(r=>calcMinutesDiff(r.mulai,r.selesai)),valid=durations.filter(v=>v!==null);return {wait:mean(rows.map(r=>calcMinutesDiff(waitStart(r),r.mulai))),scl:mean(rows.map(r=>calcMinutesDiff(r.mulai,r.selesai))),total:mean(rows.map(r=>calcMinutesDiff(waitStart(r),r.selesai))),hours:valid.reduce((a,b)=>a+b,0)/60,valid:valid.length,missing:completed.length-valid.length,sla:valid.length?valid.filter(v=>v<=SLA_MINUTES).length/valid.length*100:null};}
+function metrics(rows){rows=rows.filter(r=>r.status!=='Batal');let completed=rows.filter(terminal),durations=completed.map(r=>sclMinutes(r)),valid=durations.filter(v=>v!==null);return {wait:mean(rows.map(r=>calcMinutesDiff(waitStart(r),r.mulai))),scl:mean(rows.map(r=>sclMinutes(r))),total:mean(rows.map(r=>totalServiceMinutes(r))),hours:valid.reduce((a,b)=>a+b,0)/60,valid:valid.length,missing:completed.length-valid.length,sla:valid.length?valid.filter(v=>v<=SLA_MINUTES).length/valid.length*100:null};}
 
 
 function effectiveWorkHours(begin,end,date){
@@ -1881,7 +1919,7 @@ function utilizationStats(rows,keys,now=Date.now(),date=selectedDate){
   if(terminal(r)&&!Number.isFinite(finished)){missing++;continue;}
   if(Number.isFinite(finished)&&finished<begin){missing++;continue;}
   const end=Number.isFinite(finished)?Math.min(finished,cutoff):cutoff;
-  if(Number.isFinite(start))busy+=effectiveWorkHours(begin,end,date);
+  if(Number.isFinite(start))busy+=Math.max(0,effectiveWorkHours(begin,end,date)-breakIntervals(r,begin,end).reduce((sum,[a,b])=>sum+effectiveWorkHours(a,b,date),0));
  }
  const hours=mechanics*elapsed;
  return {active,mechanics,hours,elapsed,busy,missing,value:date==='ALL'||!hours||missing?null:busy/hours*100};
@@ -1903,7 +1941,7 @@ function renderLiveUtilization(list){
 }
 function normalizeSheet(data,site){if(data.status!=='ok'||!data.table)throw Error('Google Sheets tidak mengembalikan tabel');const t=data.table;let headers=t.cols.map(c=>String(c.label||'').trim().toLowerCase()),rows=t.rows.map(r=>r.c.map(c=>c?.v??''));if(!headers.includes('dibuat')){headers=rows.shift()?.map(v=>String(v).trim().toLowerCase())||[];}if(!['id','tanggal','status','dibuat','mulai','selesai'].every(k=>headers.includes(k)))throw Error('Kolom tab Antrian tidak sesuai');let shifted=0,rejected=0,otherSites=0;const seen=new Map(),records=[];for(let cells of rows){if(cells.every(v=>v===''||v==null))continue;if(headers[0]==='site'&&/^Q[\w-]+$/i.test(String(cells[0]))&&/^\d{4}-\d\d-\d\d$/.test(String(cells[1]))&&/^[A-Z]\d+/i.test(String(cells[2]))){cells=[site,...cells];shifted++;}const r=Object.fromEntries(headers.map((h,i)=>[h,String(cells[i]??'').trim()]));if(r.site&&r.site.toUpperCase()!==site){otherSites++;continue;}if(!r.id||!/^\d{4}-\d{2}-\d{2}$/.test(r.tanggal)||!r.status||!r.no_antrian||!/^[-\w]+$/.test(r.id)||(r.site&&r.site.toUpperCase()!==site)){rejected++;continue;}const statuses={hadir:'Hadir',menunggu:'Menunggu',booking:'Booking',dikerjakan:'Dikerjakan',selesai:'Selesai',invoice:'Invoice',invoiced:'Invoiced',fbb:'FBB',batal:'Batal'};r.status=statuses[r.status.toLowerCase()]||r.status;r.site=site;if(seen.has(r.id)){rejected++;const index=seen.get(r.id),previous=records[index];if((timeStamp(r.upd)||0)>=(timeStamp(previous.upd)||0))records[index]=r;}else{seen.set(r.id,records.length);records.push(r);}}return {records,shifted,rejected,otherSites};}
 
-function refreshAll(){Object.keys(SITES_CONFIG).forEach(fetchSiteData);}
+function refreshAll(){Object.keys(SITES_CONFIG).forEach(fetchBreakData);}
 
 function fetchSiteData(site){if(fetchStatus[site]==='loading')return;const c=SITES_CONFIG[site],info=syncInfo[site];fetchStatus[site]='loading';updateSiteSyncBadge(site);const callback='sheet_'+site+'_'+Date.now();const script=document.createElement('script');let ended=false;const cleanup=()=>{clearTimeout(timer);script.remove();window[callback]=()=>{};setTimeout(()=>delete window[callback],60000);};const fail=message=>{if(ended)return;ended=true;info.error=message;fetchStatus[site]='error';cleanup();renderDashboard();updateSiteSyncBadge(site);};const timer=setTimeout(()=>fail('Batas waktu koneksi 20 detik'),20000);window[callback]=data=>{if(ended)return;try{const result=normalizeSheet(data,site);rawData[site]=result.records;Object.assign(info,{last:Date.now(),error:'',shifted:result.shifted,rejected:result.rejected,otherSites:result.otherSites});fetchStatus[site]=result.records.length?'success':'empty';ended=true;cleanup();renderDashboard();updateSiteSyncBadge(site);}catch(e){fail(e.message);}};script.onerror=()=>fail('Google Sheets tidak dapat dibaca. Periksa koneksi/izin berbagi.');const params=new URLSearchParams({tqx:'out:json;responseHandler:'+callback,sheet:'Antrian',headers:'1',t:String(Date.now())});if(c.gid)params.set('gid',c.gid);script.src='https://docs.google.com/spreadsheets/d/'+c.sheetId+'/gviz/tq?'+params;document.body.appendChild(script);}
 
@@ -1916,13 +1954,13 @@ function renderEfficiencyMetrics(list){renderTotalEfficiency(list);const m=metri
 
 const all=Object.keys(SITES_CONFIG),bad=all.filter(k=>syncInfo[k].error),pending=all.filter(k=>!syncInfo[k].last);$('#connectionStatus').textContent=bad.length?'KONEKSI TERGANGGU':pending.length?'MENGHUBUNGKAN':'LIVE · 30 DETIK';$('#connectionStatus').style.color=bad.length?'#fb7185':pending.length?'#fbbf24':'#34d399';$('#syncSummary').textContent=bad.length?`Data ${bad.join(', ')} belum terkini. Angka yang tersedia mungkin parsial; data terakhir dipertahankan.`:pending.length?'Menunggu data: '+pending.join(', '):'Tersambung ke Google Sheets • Pembaruan setiap 30 detik • '+all.map(k=>`${k}: ${rawData[k].length} baris`).join(' · ');
 
-for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderLongWork(list);renderBranchRanking(list);renderHourlyCharts();renderHistoryCharts();renderPerformance();renderLongWorkTab();if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
+for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderLongWork(list);renderBranchRanking(list);renderHourlyCharts();renderHistoryCharts();renderPerformance();renderLongWorkTab();renderBreakSync();if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
 
 function liveWait(r){if(!waiting(r)||r.mulai||r.tanggal>todayStr())return null;return calcMinutesDiff(waitStart(r),new Date().toISOString());}
 
 function renderLongWait(list){const a=list.filter(r=>liveWait(r)>60).sort((a,b)=>liveWait(b)-liveWait(a));$('#longWaitCount').textContent=`(${a.length} unit)`;const signature=JSON.stringify(a.map(r=>[r.site,r.id,r.nama,r.plat,r.status,r.no_antrian,waitStart(r)]));if(signature===waitScrollSignature){updateLongWaitTimers();return;}waitScrollSignature=signature;const oldScroll=$('#longWaitList').scrollTop;$('#longWaitList').innerHTML=a.length?a.map(r=>`<div class="border border-red-500/30 bg-red-500/10 rounded-lg p-3 cursor-pointer" onclick="showDetailRow('${r.site}','${r.id}')"><div class="flex justify-between gap-2"><b>${esc(r.nama)}</b><b class="text-red-400 long-wait-timer" data-start="${esc(waitStart(r))}">${formatMinutes(liveWait(r))}</b></div><div class="text-xs text-gray-400 mt-1">${r.site} · ${esc(r.no_antrian)} · ${esc(r.plat)} · ${esc(r.status)}</div><div class="text-xs text-gray-400 mt-1">${isBooking(r)?"Kedatangan booking":"Ambil antrian"}: ${esc(fmtDT(waitStart(r)))}</div></div>`).join(''):'<div class="text-sm text-gray-400 p-3">Tidak ada antrian aktif dengan waktu tunggu terukur &gt; 1 jam.</div>';$('#longWaitList').scrollTop=oldScroll;updateLongWaitTimers();}
 
-function updateLongWaitTimers(){document.querySelectorAll('.long-wait-timer[data-start]').forEach(e=>{const m=calcMinutesDiff(e.dataset.start,new Date().toISOString());e.textContent=m===null?'—':formatDuration(m*60);});}
+function updateLongWaitTimers(){document.querySelectorAll('.long-wait-timer[data-start]').forEach(e=>{const record=e.dataset.workId?(rawData[e.dataset.workSite]||[]).find(r=>r.id===e.dataset.workId):null;const m=record?liveWork(record):calcMinutesDiff(e.dataset.start,new Date().toISOString());e.textContent=m===null?'—':formatDuration(m*60);});}
 
 function renderBranchRanking(list){const a=Object.keys(SITES_CONFIG).map(k=>({k,...metrics(list.filter(r=>r.site===k))})).sort((a,b)=>(b.sla??-1)-(a.sla??-1));const oldRankScroll=$('#rankList').scrollTop;$('#rankList').innerHTML=a.map((r,i)=>`<div class="theme-card border rounded-lg px-3 py-2 flex justify-between" style="border-color:var(--line)"><b>${i+1}. ${r.k}</b><span>${r.valid} SCL valid</span><b class="text-emerald-400">${r.sla===null?'—':r.sla.toFixed(1)+'%'}</b></div>`).join('');$('#rankList').scrollTop=oldRankScroll;}
 
@@ -1954,16 +1992,16 @@ function renderSiteDurations(list){
 
 function liveWork(r,now=Date.now()){
  if(r.status!=='Dikerjakan'||r.selesai)return null;
- return calcMinutesDiff(r.mulai,new Date(now).toISOString());
+ return sclMinutes(r,new Date(now).toISOString());
 }
 function renderLongWork(list){
  const el=$('#longWorkList');if(!el)return;
  const a=list.filter(r=>liveWork(r)>60).sort((a,b)=>liveWork(b)-liveWork(a));
  $('#longWorkCount').textContent='('+a.length+' unit)';
- const signature=JSON.stringify(a.map(r=>[r.site,r.id,r.nama,r.plat,r.no_antrian,r.stall,r.mulai,r.layanan,r.keluhan]));
+ const signature=JSON.stringify(a.map(r=>[r.site,r.id,r.nama,r.plat,r.no_antrian,r.stall,r.mulai,r.layanan,r.keluhan,stallIsResting(r)]));
  if(signature!==workScrollSignature){
  workScrollSignature=signature;const scroll=el.scrollTop;
- el.innerHTML=a.length?a.map(r=>'<div class="work-card"><div class="work-card-title"><b>'+esc(r.nama)+'</b><b class="long-wait-timer" data-start="'+esc(r.mulai)+'">'+formatMinutes(liveWork(r))+'</b></div><div>'+esc(r.site)+' · '+esc(r.no_antrian)+' · '+esc(r.plat)+'</div><div class="work-service"><b>Layanan:</b> '+esc(r.layanan||'—')+'</div><div class="work-service"><b>Keluhan:</b> '+esc(r.keluhan||'—')+'</div><div>Mulai: '+esc(fmtDT(r.mulai))+(r.stall?' · Stall '+esc(r.stall):'')+'</div></div>').join(''):'<div class="work-empty">Tidak ada pengerjaan aktif di atas 1 jam.</div>';
+ el.innerHTML=a.length?a.map(r=>'<div class="work-card"><div class="work-card-title"><b>'+esc(r.nama)+'</b><b class="long-wait-timer" data-work-id="'+esc(r.id)+'" data-work-site="'+esc(r.site)+'" data-start="'+esc(r.mulai)+'">'+formatMinutes(liveWork(r))+'</b></div><div>'+esc(r.site)+' · '+esc(r.no_antrian)+' · '+esc(r.plat)+'</div><div class="work-service"><b>Layanan:</b> '+esc(r.layanan||'—')+'</div><div class="work-service"><b>Keluhan:</b> '+esc(r.keluhan||'—')+'</div><div>Mulai: '+esc(fmtDT(r.mulai))+(r.stall?' · Stall '+esc(r.stall):'')+(stallIsResting(r)?' · ISTIRAHAT (timer dijeda)':'')+'</div></div>').join(''):'<div class="work-empty">Tidak ada pengerjaan aktif di atas 1 jam.</div>';
  el.scrollTop=scroll;
  }
  updateLongWaitTimers();
@@ -1972,7 +2010,7 @@ function renderLongWork(list){
 function totalEfficiencyStats(rows){
  const eligible=rows.filter(terminal);
  let under=0,over=0,equal=0,missing=0;
- for(const r of eligible){const minutes=calcMinutesDiff(waitStart(r),r.selesai);if(minutes===null)missing++;else if(minutes<60)under++;else if(minutes>60)over++;else equal++;}
+ for(const r of eligible){const minutes=totalServiceMinutes(r);if(minutes===null)missing++;else if(minutes<60)under++;else if(minutes>60)over++;else equal++;}
  const total=eligible.length;
  return {total,under,over,equal,missing,underPct:total?under/total*100:null,overPct:total?over/total*100:null};
 }
@@ -2051,7 +2089,7 @@ function performanceRows(now=Date.now()){
  for(const date of [...performanceSelection.dates].sort())for(const k of Object.keys(SITES_CONFIG).filter(k=>performanceSelection.sites.has(k))){
  const rows=(rawData[k]||[]).filter(r=>r.tanggal===date),m=metrics(rows),u=utilizationStats(rows,[k],now,date),info=syncInfo[k],ready=!!info.last;
  const openPast=date<today&&rows.some(r=>r.status!=='Batal'&&!terminal(r)&&Number.isFinite(timeStamp(r.mulai))&&!r.selesai);
- const quality=!ready?'Belum tersambung':info.error?'Data terakhir; sinkron gagal':!rows.length?'Tidak ada data':openPast?'Pekerjaan lampau belum selesai; utilitas kosong':date===today?'Hari ini berjalan':'Data tersedia';
+ const quality=stallBreaks[k].error?'Istirahat gagal sinkron; durasi belum terverifikasi':!ready?'Belum tersambung':info.error?'Data terakhir; sinkron gagal':!rows.length?'Tidak ada data':openPast?'Pekerjaan lampau belum selesai; utilitas kosong':date===today?'Hari ini berjalan':'Data tersedia';
  const count=n=>ready?n:null;
  result.push([date,k,count(rows.length),count(rows.filter(r=>waiting(r,now)).length),count(rows.filter(r=>r.status==='Dikerjakan').length),count(rows.filter(r=>['Selesai','Invoice','Invoiced'].includes(r.status)).length),count(rows.filter(r=>r.status==='FBB').length),count(rows.filter(r=>r.status==='Batal').length),count(rows.filter(r=>r.status==='Booking').length),num(m.wait),num(m.scl),num(siteDurationDetails(rows)[2].value),num(sclAchievement(m.scl)),num(m.sla),openPast?null:num(u.value),SITES_CONFIG[k].stalls,ready&&rows.length&&!openPast?num(u.busy):null,ready&&rows.length&&!openPast?num(u.hours):null,quality,info.last?fmtDT(new Date(info.last).toISOString()):'—']);
  }
@@ -2076,8 +2114,8 @@ function exportPerformance(){
  ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:rows.length,c:performanceHeaders.length-1}})};
  XLSX.utils.book_append_sheet(wb,ws,'Performa per hari');
  const detailRows=longSclReportRows(now),detail=XLSX.utils.aoa_to_sheet([longSclHeaders,...detailRows]);detail['!cols']=longSclHeaders.map((h,i)=>({wch:i===7?70:i===6?30:Math.max(18,h.length+2)}));detail['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:detailRows.length,c:longSclHeaders.length-1}})};XLSX.utils.book_append_sheet(wb,detail,'Detail SCL di atas 60 menit');
- const notes=[['Keterangan','Aturan'],['Diekspor WIB',fmtDT(new Date().toISOString())],['Site terpilih',[...performanceSelection.sites].join(', ')],['Tanggal terpilih',[...performanceSelection.dates].sort().join(', ')],['Durasi','Angka menit desimal; kosong berarti tidak ada pasangan waktu valid.'],['AVG Tunggu','Rata-rata mulai − awal tunggu. Booking memakai check-in; walk-in memakai dibuat.'],['AVG SCL','Rata-rata selesai − mulai dari pasangan waktu valid.'],['AVG TOTAL','AVG Tunggu + AVG SCL.'],['Batal','Dikecualikan dari seluruh AVG dan utilitas; tetap tercatat pada jumlah antrean dan Batal.'],['Pencapaian AVG SCL','60 ÷ AVG SCL × 100%; dapat melebihi 100%. AVG nol/kosong menghasilkan sel kosong.'],['SCL ≤60 menit','Persentase unit selesai/FBB dengan durasi SCL valid ≤60 menit.'],['Utilitas','Jam aktif efektif ÷ kapasitas jam efektif × 100%. Jam 08.30–17.30 WIB, istirahat 12.30–13.30; efektif 8 jam.'],['Kapasitas','Teknisi site aktif × jam efektif berlalu (hari ini); hari lampau memakai shift penuh. Site tanpa pengerjaan tidak masuk pembagi.'],['Utilitas historis','Kosong bila pekerjaan lampau belum selesai atau waktu tidak lengkap; kapasitas memakai jumlah teknisi saat ini.'],['Status','Jumlah status merupakan kondisi terbaru data untuk tanggal servis, bukan rekonstruksi status pada masa lampau.'],['Kualitas data','Data lama atau gagal sinkron diberi keterangan; periksa kolom Kualitas data dan Sinkron terakhir WIB.']];
- notes.push(['Detail SCL >60 menit','Unit dengan selesai − mulai >60 menit; unit aktif memakai waktu unduh − mulai. Tepat 60 menit, Batal dan durasi tidak valid dikecualikan. Keluhan dan layanan sesuai sumber; — berarti kosong. Filter memakai tanggal servis dan site terpilih.']);
+ const notes=[['Keterangan','Aturan'],['Diekspor WIB',fmtDT(new Date().toISOString())],['Site terpilih',[...performanceSelection.sites].join(', ')],['Tanggal terpilih',[...performanceSelection.dates].sort().join(', ')],['Durasi','Angka menit desimal; kosong berarti tidak ada pasangan waktu valid.'],['AVG Tunggu','Rata-rata mulai − awal tunggu. Booking memakai check-in; walk-in memakai dibuat.'],['AVG SCL','Rata-rata selesai − mulai dikurangi riwayat istirahat stall dari Pengaturan.'],['AVG TOTAL','AVG Tunggu + AVG SCL.'],['Batal','Dikecualikan dari seluruh AVG dan utilitas; tetap tercatat pada jumlah antrean dan Batal.'],['Pencapaian AVG SCL','60 ÷ AVG SCL × 100%; dapat melebihi 100%. AVG nol/kosong menghasilkan sel kosong.'],['SCL ≤60 menit','Persentase unit selesai/FBB dengan durasi SCL valid ≤60 menit.'],['Utilitas','Jam aktif efektif ÷ kapasitas jam efektif × 100%. Jam 08.30–17.30 WIB, istirahat 12.30–13.30; efektif 8 jam.'],['Kapasitas','Teknisi site aktif × jam efektif berlalu (hari ini); hari lampau memakai shift penuh. Site tanpa pengerjaan tidak masuk pembagi.'],['Utilitas historis','Kosong bila pekerjaan lampau belum selesai atau waktu tidak lengkap; kapasitas memakai jumlah teknisi saat ini.'],['Status','Jumlah status merupakan kondisi terbaru data untuk tanggal servis, bukan rekonstruksi status pada masa lampau.'],['Kualitas data','Data lama atau gagal sinkron diberi keterangan; periksa kolom Kualitas data dan Sinkron terakhir WIB.']];
+ notes.push(['Detail SCL >60 menit','Unit dengan durasi aktif selesai − mulai − istirahat stall >60 menit; unit aktif memakai waktu unduh − mulai. Tepat 60 menit, Batal dan durasi tidak valid dikecualikan. Keluhan dan layanan sesuai sumber; — berarti kosong. Filter memakai tanggal servis dan site terpilih.']);
  const rules=XLSX.utils.aoa_to_sheet(notes);rules['!cols']=[{wch:25},{wch:110}];XLSX.utils.book_append_sheet(wb,rules,'Rumus dan catatan');
  XLSX.writeFile(wb,'Performa_Dashboard_'+todayStr()+'.xlsx');
 }
@@ -2101,15 +2139,15 @@ function longSclReportRows(now=Date.now(),selection=performanceSelection){
  if(!finished&&!running)continue;
  if(finished&&!Number.isFinite(timeStamp(r.selesai)))continue;
  const ongoing=!r.selesai&&running,end=ongoing?new Date(now).toISOString():r.selesai;
- const minutes=calcMinutesDiff(r.mulai,end);if(minutes===null||minutes<=60)continue;
+ const minutes=sclMinutes(r,end);if(minutes===null||minutes<=60)continue;
  const info=syncInfo[k];
- found.push({minutes,row:[r.tanggal,k,r.id||'',r.no_antrian||'',r.nama||'',r.plat||'',r.layanan||'—',r.keluhan||'—',r.status,fmtDT(r.mulai),ongoing?'—':fmtDT(r.selesai),Math.round(minutes*100)/100,formatDuration(minutes*60),ongoing?'Masih dikerjakan; dihitung sampai waktu laporan':'Durasi tercatat selesai',info.error?'Data terakhir; sinkron gagal':info.last?'Data tersedia':'Belum tersambung',info.last?fmtDT(new Date(info.last).toISOString()):'—']});
+ found.push({minutes,row:[r.tanggal,k,r.id||'',r.no_antrian||'',r.nama||'',r.plat||'',r.layanan||'—',r.keluhan||'—',r.status,fmtDT(r.mulai),ongoing?'—':fmtDT(r.selesai),Math.round(minutes*100)/100,formatDuration(minutes*60),ongoing?(stallIsResting(r,now)?'Masih dikerjakan; ISTIRAHAT — timer dijeda':'Masih dikerjakan; dihitung sampai waktu laporan'):'Durasi aktif tercatat selesai',stallBreaks[k].error?'Istirahat gagal sinkron; durasi belum terverifikasi':info.error?'Data terakhir; sinkron gagal':info.last?'Data tersedia':'Belum tersambung',info.last?fmtDT(new Date(info.last).toISOString()):'—']});
  }}
  return found.sort((a,b)=>b.minutes-a.minutes||a.row[1].localeCompare(b.row[1])).map(x=>x.row);
 }
 function renderLongSclReport(){
  const rows=longSclReportRows();
- document.getElementById('longSclReportCount').textContent=rows.length+' unit • Mulai sampai selesai; pekerjaan berjalan dihitung sampai saat ini. Unit Batal dikecualikan.';
+ document.getElementById('longSclReportCount').textContent=rows.length+' unit • Durasi aktif mulai sampai selesai; waktu istirahat stall dikecualikan. Unit Batal dikecualikan.';
  document.getElementById('longSclReportPreview').innerHTML=rows.length?'<table><thead><tr>'+longSclHeaders.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((v,i)=>'<td'+([6,7].includes(i)?' class="complaint-cell"':'')+'>'+esc(String(v))+'</td>').join('')+'</tr>').join('')+'</tbody></table>':'<p>Tidak ada unit dengan durasi SCL valid &gt;60 menit pada pilihan ini. Periksa status sinkronisasi bila data belum tersedia.</p>';
 }
 
@@ -2117,7 +2155,7 @@ const longWorkSelection={sites:new Set(Object.keys(SITES_CONFIG)),dates:new Set(
 function setupLongWorkTab(){
  const btn=document.createElement('button');btn.id='btnViewLongWork';btn.type='button';btn.className='px-3 py-1.5 rounded-lg text-xs font-bold';btn.textContent='Pengerjaan >60m';btn.onclick=()=>switchMainView('longWork');document.getElementById('btnViewPerformance').before(btn);
  const panel=document.createElement('section');panel.id='viewLongWork';panel.className='hidden';
- panel.innerHTML='<h2>Pengerjaan &gt;60 Menit</h2><p>Daftar unit beserta layanan dan keluhan. Durasi dihitung dari mulai pengerjaan sampai selesai, atau sampai saat ini untuk unit yang masih dikerjakan. Unit Batal dikecualikan.</p><div class="performance-filters"><fieldset><legend>Site</legend><div id="longWorkSites">'+Object.keys(SITES_CONFIG).map(k=>'<label><input type="checkbox" value="'+k+'" checked> '+k+'</label>').join('')+'</div><button data-key="sites" data-all="1">Pilih semua</button><button data-key="sites" data-all="0">Kosongkan</button></fieldset><fieldset><legend>Tanggal servis</legend><div id="longWorkDates"></div><button data-key="dates" data-all="1">Pilih semua</button><button data-key="dates" data-all="0">Kosongkan</button></fieldset></div><p id="longWorkSummary" role="status"></p><div id="longWorkResults"></div>';
+ panel.innerHTML='<h2>Pengerjaan &gt;60 Menit</h2><p>Daftar unit beserta layanan dan keluhan. Durasi aktif dari mulai sampai selesai atau saat ini; timer berhenti saat stall istirahat dan melanjutkan setelah aktif kembali. Unit Batal dikecualikan.</p><div class="performance-filters"><fieldset><legend>Site</legend><div id="longWorkSites">'+Object.keys(SITES_CONFIG).map(k=>'<label><input type="checkbox" value="'+k+'" checked> '+k+'</label>').join('')+'</div><button data-key="sites" data-all="1">Pilih semua</button><button data-key="sites" data-all="0">Kosongkan</button></fieldset><fieldset><legend>Tanggal servis</legend><div id="longWorkDates"></div><button data-key="dates" data-all="1">Pilih semua</button><button data-key="dates" data-all="0">Kosongkan</button></fieldset></div><p id="longWorkSummary" role="status"></p><div id="longWorkResults"></div>';
  document.getElementById('viewPerformance').after(panel);
  for(const key of ['sites','dates'])document.getElementById(key==='sites'?'longWorkSites':'longWorkDates').onchange=e=>{if(e.target.type!=='checkbox')return;longWorkSelection[key][e.target.checked?'add':'delete'](e.target.value);renderLongWorkTab();};
  panel.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>{const key=b.dataset.key,all=b.dataset.all==='1';longWorkSelection[key].clear();document.getElementById(key==='sites'?'longWorkSites':'longWorkDates').querySelectorAll('input').forEach(c=>{c.checked=all;if(all)longWorkSelection[key].add(c.value);});renderLongWorkTab();});
