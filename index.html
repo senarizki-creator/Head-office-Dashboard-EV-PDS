@@ -444,7 +444,15 @@ break;case"<bookViews":;case"<bookViews>":;case"</bookViews>":break;case"<workbo
       padding: 2px 6px;
       border-radius: 4px;
     }
-  </style>
+  
+.tv-wip-site-head,.tv-wip-unit>div{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tv-wip-site-head{color:var(--ink);padding-bottom:8px;border-bottom:1px solid var(--line)}
+.tv-wip-unit{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;line-height:1.4}
+.tv-wip-unit:last-child{border-bottom:0;padding-bottom:0}.tv-wip-unit b{min-width:0}
+.tv-wip-unit p,.tv-wip-empty,.tv-wip-warning{margin:5px 0 0;font-size:.85em;line-height:1.4}
+.tv-wip-status{color:#fbbf24;font-size:.8em;flex-shrink:0}.tv-wip-warning{color:#fbbf24}
+.tv-wip-ages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:10px;text-align:center}.tv-wip-ages span{display:block;font-size:.8em}.tv-wip-ages b{display:block;font-size:1.5em;line-height:1.4;color:var(--ink)}
+</style>
 <style>body{font-size:16px}#siteCardsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#siteMechDots_JSL,#siteMechDots_JTR,#siteMechDots_SLO{display:flex;flex-wrap:wrap}.badge-site-SLO{background:#8b5cf622;color:#a78bfa}#syncSummary{flex-shrink:0}.text-xs{font-size:14px!important}.text-sm{font-size:15px!important}#viewLiveTv>div:first-child{width:70%!important}@media(max-width:1400px){#siteCardsGrid{grid-template-columns:1fr}#siteCardsGrid>div{padding:16px}header{height:auto!important;min-height:64px;flex-wrap:wrap}}@media(max-width:900px){html,body{height:auto!important;min-height:100vh;overflow:auto!important}#viewLiveTv{flex-direction:column;height:auto}#viewLiveTv>div{width:100%!important;height:auto;overflow:visible}#viewLiveTv>div:first-child{width:100%!important}#viewLiveTv .grid-cols-6{grid-template-columns:repeat(3,1fr)}#viewTable{height:auto}header{padding:12px!important}}button:focus-visible,a:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}</style><style>#viewLiveTv .text-center:has(> #valSlaTv),#viewLiveTv .text-center:has(> #valUtilTv){position:relative;flex:1;align-self:flex-start}#valSlaTv,#valUtilTv{position:absolute;top:30px;left:0;width:100%;margin:0!important}#valSlaTv+div,#valUtilTv+div{margin-top:12px!important}#viewLiveTv svg{display:block;margin:auto}#utilExplanation{font-size:12px!important;line-height:1.5}</style><style>@media(min-width:1100px){
 html,body{height:100vh!important;overflow:hidden!important}body>div.flex-1{min-height:0}header{min-height:52px!important;height:52px!important;flex-wrap:nowrap!important}header h1{font-size:14px!important}#syncSummary{padding:6px 16px!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #viewLiveTv{display:grid!important;grid-template-columns:minmax(0,70fr) minmax(0,30fr);height:100%;min-height:0}#viewLiveTv.hidden{display:none!important}
@@ -906,9 +914,9 @@ body.tv50 header h1{font-size:16px!important}body.tv50 header button{padding-lef
 
           <!-- 4. RANKING CABANG (SLA) -->
           <div class="px-5 py-3 border-b" style="border-color:var(--line)">
-            <h3 class="text-sm font-bold text-gray-300 mb-2.5">🏆 Ranking Cabang (SCL ≤ 60m)</h3>
+            <h3 class="text-sm font-bold text-gray-300 mb-2.5">📋 List WIP per Site</h3>
             <div class="space-y-1.5" id="rankList">
-              <!-- Rendered via renderBranchRanking() -->
+              <!-- Rendered via renderWipBySite() -->
             </div>
           </div>
 
@@ -2035,7 +2043,7 @@ function renderLiveUtilization(list){
   $('#siteMechDots_'+k).innerHTML='<span>'+SITES_CONFIG[k].stalls+' teknisi • '+(v.active.length?formatMinutes(v.elapsed*60)+' kerja efektif':'belum aktif')+'</span><b class="text-blue-400">'+(ready&&v.value!==null?v.value.toFixed(1)+'%':'—')+' utilitas berjalan</b>';
  }
 }
-function normalizeSheet(data,site){if(data.status!=='ok'||!data.table)throw Error('Google Sheets tidak mengembalikan tabel');const t=data.table;let headers=t.cols.map(c=>String(c.label||'').trim().toLowerCase()),rows=t.rows.map(r=>r.c.map(c=>c?.v??''));if(!headers.includes('dibuat')){headers=rows.shift()?.map(v=>String(v).trim().toLowerCase())||[];}if(!['id','tanggal','status','dibuat','mulai','selesai'].every(k=>headers.includes(k)))throw Error('Kolom tab Antrian tidak sesuai');let shifted=0,rejected=0,otherSites=0;const seen=new Map(),records=[];for(let cells of rows){if(cells.every(v=>v===''||v==null))continue;if(headers[0]==='site'&&/^Q[\w-]+$/i.test(String(cells[0]))&&/^\d{4}-\d\d-\d\d$/.test(String(cells[1]))&&/^[A-Z]\d+/i.test(String(cells[2]))){cells=[site,...cells];shifted++;}const r=Object.fromEntries(headers.map((h,i)=>[h,String(cells[i]??'').trim()]));if(r.site&&r.site.toUpperCase()!==site){otherSites++;continue;}if(!r.id||!/^\d{4}-\d{2}-\d{2}$/.test(r.tanggal)||!r.status||!r.no_antrian||!/^[-\w]+$/.test(r.id)||(r.site&&r.site.toUpperCase()!==site)){rejected++;continue;}const statuses={hadir:'Hadir',menunggu:'Menunggu',booking:'Booking',dikerjakan:'Dikerjakan',selesai:'Selesai',invoice:'Invoice',invoiced:'Invoiced',fbb:'FBB',batal:'Batal'};r.status=statuses[r.status.toLowerCase()]||r.status;r.site=site;if(seen.has(r.id)){rejected++;const index=seen.get(r.id),previous=records[index];if((timeStamp(r.upd)||0)>=(timeStamp(previous.upd)||0))records[index]=r;}else{seen.set(r.id,records.length);records.push(r);}}return {records,shifted,rejected,otherSites};}
+function normalizeSheet(data,site){if(data.status!=='ok'||!data.table)throw Error('Google Sheets tidak mengembalikan tabel');const t=data.table;let headers=t.cols.map(c=>String(c.label||'').trim().toLowerCase()),rows=t.rows.map(r=>r.c.map(c=>c?.v??''));if(!headers.includes('dibuat')){headers=rows.shift()?.map(v=>String(v).trim().toLowerCase())||[];}if(!['id','tanggal','status','dibuat','mulai','selesai'].every(k=>headers.includes(k)))throw Error('Kolom tab Antrian tidak sesuai');let shifted=0,rejected=0,otherSites=0;const seen=new Map(),records=[];for(let cells of rows){if(cells.every(v=>v===''||v==null))continue;if(headers[0]==='site'&&/^Q[\w-]+$/i.test(String(cells[0]))&&/^\d{4}-\d\d-\d\d$/.test(String(cells[1]))&&/^[A-Z]\d+/i.test(String(cells[2]))){cells=[site,...cells];shifted++;}const r=Object.fromEntries(headers.map((h,i)=>[h,String(cells[i]??'').trim()]));if(r.site&&r.site.toUpperCase()!==site){otherSites++;continue;}if(!r.id||!/^\d{4}-\d{2}-\d{2}$/.test(r.tanggal)||!r.status||!r.no_antrian||!/^[-\w]+$/.test(r.id)||(r.site&&r.site.toUpperCase()!==site)){rejected++;continue;}const statuses={wip:'WIP',hadir:'Hadir',menunggu:'Menunggu',booking:'Booking',dikerjakan:'Dikerjakan',selesai:'Selesai',invoice:'Invoice',invoiced:'Invoiced',fbb:'FBB',batal:'Batal'};r.status=statuses[r.status.toLowerCase()]||r.status;r.site=site;if(seen.has(r.id)){rejected++;const index=seen.get(r.id),previous=records[index];if((timeStamp(r.upd)||0)>=(timeStamp(previous.upd)||0))records[index]=r;}else{seen.set(r.id,records.length);records.push(r);}}return {records,shifted,rejected,otherSites};}
 
 function refreshAll(){Object.keys(SITES_CONFIG).forEach(fetchBreakData);}
 
@@ -2050,7 +2058,7 @@ function renderEfficiencyMetrics(list){renderTotalEfficiency(list);const m=metri
 
 const all=Object.keys(SITES_CONFIG),bad=all.filter(k=>syncInfo[k].error),pending=all.filter(k=>!syncInfo[k].last);$('#connectionStatus').textContent=bad.length?'KONEKSI TERGANGGU':pending.length?'MENGHUBUNGKAN':'LIVE · 30 DETIK';$('#connectionStatus').style.color=bad.length?'#fb7185':pending.length?'#fbbf24':'#34d399';$('#syncSummary').textContent=bad.length?`Data ${bad.join(', ')} belum terkini. Angka yang tersedia mungkin parsial; data terakhir dipertahankan.`:pending.length?'Menunggu data: '+pending.join(', '):'Tersambung ke Google Sheets • Pembaruan setiap 30 detik • '+all.map(k=>`${k}: ${rawData[k].length} baris`).join(' · ');
 
-for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderLongWork(list);renderBranchRanking(list);renderHourlyCharts();renderHistoryCharts();renderPerformance();renderLongWorkTab();renderBreakSync();if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
+for(const k of all){const rows=list.filter(r=>r.site===k),sm=metrics(rows);const uv=dailyUtil(rows,[k]);if(!syncInfo[k].last){for(const suffix of ['Total','Wait','Proc','Fbb','Cancel','Booking','Done','AvgWait','AvgScl','AvgTotal']){const e=$('#site'+suffix+'_'+k);if(e)e.textContent='—';}}updateSiteSyncBadge(k);}renderLiveUtilization(list);renderSiteDurations(list);renderLongWait(list);renderLongWork(list);renderWipBySite(list);renderHourlyCharts();renderHistoryCharts();renderPerformance();renderLongWorkTab();renderBreakSync();if(!$('#modalKpiDetail').classList.contains('hide'))renderKpiModal();}
 
 function liveWait(r){if(!waiting(r)||r.mulai||r.tanggal>todayStr())return null;return calcMinutesDiff(waitStart(r),new Date().toISOString());}
 
@@ -2058,7 +2066,15 @@ function renderLongWait(list){const a=list.filter(r=>liveWait(r)>60).sort((a,b)=
 
 function updateLongWaitTimers(){document.querySelectorAll('.long-wait-timer[data-start]').forEach(e=>{const record=e.dataset.workId?(rawData[e.dataset.workSite]||[]).find(r=>r.id===e.dataset.workId):null;const m=record?liveWork(record):calcMinutesDiff(e.dataset.start,new Date().toISOString());e.textContent=m===null?'—':formatDuration(m*60);});}
 
-function renderBranchRanking(list){const a=Object.keys(SITES_CONFIG).map(k=>({k,...metrics(list.filter(r=>r.site===k))})).sort((a,b)=>(b.sla??-1)-(a.sla??-1));const oldRankScroll=$('#rankList').scrollTop;$('#rankList').innerHTML=a.map((r,i)=>`<div class="theme-card border rounded-lg px-3 py-2 flex justify-between" style="border-color:var(--line)"><b>${i+1}. ${r.k}</b><span>${r.valid} SCL valid</span><b class="text-emerald-400">${r.sla===null?'—':r.sla.toFixed(1)+'%'}</b></div>`).join('');$('#rankList').scrollTop=oldRankScroll;}
+function renderWipBySite(list){
+ const box=$('#rankList'),oldScroll=box.scrollTop,now=Date.now();
+ // Aging includes outstanding WIP from earlier service dates, independent of today's dashboard filter.
+ box.innerHTML='<p class="tv-wip-empty">Usia dari tanggal servis · semua tanggal · QTY unit</p>'+Object.keys(SITES_CONFIG).map(site=>{
+  const info=syncInfo[site]||{},counts=wipAgeCounts(rawData[site]||[],now);
+  const warning=!info.last?'Belum tersinkron':info.error?'Data terakhir • sinkronisasi gagal':'';
+  return '<div class="theme-card border rounded-lg tv-wip-site" style="border-color:var(--line)"><div class="tv-wip-site-head"><b>'+esc(site)+'</b></div>'+(warning?'<p class="tv-wip-warning">'+warning+'</p>':'')+'<div class="tv-wip-ages">'+['3–5 hari','7–14 hari','>14 hari'].map((label,i)=>'<div><span>'+label+'</span><b>'+(info.last?counts[i]:'—')+'</b></div>').join('')+'</div></div>';
+ }).join('')+'<p class="tv-wip-empty">Usia 0–2 hari, 6 hari, dan tanggal tidak valid tidak termasuk.</p>';box.scrollTop=oldScroll;
+}
 
 function renderThroughputChart(list){const hours=Array(24).fill(0);list.filter(terminal).forEach(r=>{const ms=timeStamp(r.selesai);if(!Number.isFinite(ms))return;hours[Number(new Date(ms).toLocaleTimeString('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',hourCycle:'h23'}))]++;});const used=hours.map((v,i)=>v?i:null).filter(v=>v!==null),start=Math.min(8,...used),end=Math.max(17,...used),max=Math.max(1,...hours);$('#throughputBars').innerHTML=hours.slice(start,end+1).map((n,i)=>`<div class="flex flex-col items-center flex-1 h-full justify-end"><span class="text-xs text-gray-400">${n}</span><div class="w-full bg-emerald-500 rounded-t" style="height:${n/max*65}px" title="${i+start}:00 WIB: ${n} unit"></div><span class="text-xs text-gray-400">${i+start}</span></div>`).join('');}
 
@@ -2265,6 +2281,54 @@ function renderLongWorkTab(){
  document.getElementById('longWorkResults').innerHTML=rows.length?rows.map(r=>'<article class="long-work-card"><div class="long-work-title"><strong>'+esc(r[1])+' · '+esc(r[4]||'Tanpa nama')+'</strong><b>'+esc(String(r[11]))+' menit</b></div><p>'+esc(r[0])+' · Antrean '+esc(r[3]||'—')+' · '+esc(r[5]||'—')+' · '+esc(r[8])+'</p><dl><dt>Layanan</dt><dd>'+esc(r[6])+'</dd><dt>Keluhan</dt><dd>'+esc(r[7])+'</dd></dl><p>Mulai: '+esc(r[9])+' · Selesai: '+esc(r[10])+'</p><small>'+esc(r[13])+' · '+esc(r[14])+' · Sinkron: '+esc(r[15])+'</small></article>').join(''):'<p class="long-work-empty">Tidak ada unit dengan durasi SCL valid &gt;60 menit pada pilihan ini. Periksa status sinkronisasi bila data belum tersedia.</p>';
 }
 
+// Classification follows the user-supplied repair-level reference, not elapsed time.
+function managementDamageLevel(r){
+ const normalize=v=>String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+ const input=normalize([r.keluhan,r.layanan].filter(Boolean).join(' ; '));
+ const rules=[
+  [0,'dc',/\bdc (?:to )?dc\b/],
+  [0,'kampas',/\bkampas rem\b/],
+  [0,'footstep',/\bfoot\s?step\b/],
+  [0,'standar-samping',/\b(?:standar[dt]?|standard) (?:kaki|samping)\b/],
+  [0,'visor',/\b(?:visor|front spakbor|spakbor depan)\b/],
+  [0,'socket',/\b(?:socket|soket) charg(?:ing|er)\b/],
+  [0,'seatlock',/\bseat\s?lock\b/],
+  [0,'rear-shock',/\b(?:rear shock(?: breaker)?|shock(?: breaker)? belakang|sok(?:breker)? belakang)\b/],
+  [1,'headlamp',/\b(?:head\s?lamp|lampu depan)\b/],
+  [1,'horn',/\b(?:horn|klakson|alarm)\b/],
+  [1,'clean-bldc',/\b(?:pembersihan|bersihkan|cleaning) magnet bldc\b/],
+  [1,'port-charger',/\bport charger\b/],
+  [1,'front-bearing',/\b(?:front bearing|bearing depan)\b/],
+  [1,'throttle',/\bthrottle\b/],
+  [1,'votol',/\b(?:votol|remote|reducer)\b/],
+  [1,'rear-lamp',/\b(?:sein|rearlamp|rear lamp|lampu belakang)\b/],
+  [1,'speedometer',/\bspeedometer\b/],
+  [1,'front-tire',/\b(?:front tire|ban depan)\b/],
+  [1,'ignition',/\bkunci kontak\b/],
+  [1,'center-stand',/\b(?:standar[dt]?|standard) tengah\b/],
+  [1,'front-shock',/\b(?:front shock(?: breaker)?|shock(?: breaker)? depan|sok(?:breker)? depan)\b/],
+  [1,'home-charger',/\bhome charger\b/],
+  [1,'handlebar',/\b(?:stang|setang) bengkok\b/],
+  [1,'rear-tire',/\b(?:rear tire|ban belakang)\b/],
+  [1,'brake',/\b(?:master rem|kaliper|caliper|bleeding|bleeding)\b/],
+  [2,'body',/\bbody (?:x|y|xy)\b/],
+  [2,'battery-gps',/\b(?:battery|baterai) gps\b/],
+  [2,'compsteer',/\bcomp\s?steer\b/],
+  [3,'frame',/\b(?:rangka|frame|xlaka)\b/]
+ ];
+ const matches=rules.filter(([, ,pattern])=>pattern.test(input));
+ // Cleaning the BLDC magnet is Level 1; a separate BLDC removal/replacement is Level 3.
+ const withoutCleaning=input.replace(/\b(?:pembersihan|bersihkan|cleaning) magnet bldc\b/g,'');
+ if(/\b(?:bongkar pasang|ganti|penggantian) (?:magnet )?bldc\b/.test(withoutCleaning))matches.push([3,'bldc']);
+ if(/\bmulti kerusakan (?:l|level )?0\b/.test(input))matches.push([1,'multi-l0']);
+ if(/\bmulti kerusakan (?:l|level )?1\b/.test(input))matches.push([2,'multi-l1']);
+ if(!matches.length)return {level:null,label:'Belum terklasifikasi'};
+ let level=Math.max(...matches.map(m=>m[0]));
+ if(level===0&&matches.filter(m=>m[0]===0).length>1)level=1;
+ else if(level===1&&matches.filter(m=>m[0]===1).length>1)level=2;
+ return {level,label:'Level '+level};
+}
+
 function managementSnapshot(now=Date.now()){
  const sites=Object.keys(SITES_CONFIG).filter(k=>performanceSelection.sites.has(k)),dates=[...performanceSelection.dates].sort();
  if(!sites.length||!dates.length)throw Error('Pilih minimal satu site dan satu tanggal.');
@@ -2274,50 +2338,95 @@ function managementSnapshot(now=Date.now()){
  const groups={under:new Map(),over:new Map()};
  for(const r of rows.filter(terminal)){
   const total=totalServiceMinutes(r);if(total===null||total===60)continue;
-  const bucket=total<60?'under':'over',complaint=String(r.keluhan||'').trim()||('Keluhan tidak diisi'+(r.layanan?' (layanan: '+r.layanan+')':'')),key=complaint.toLowerCase().replace(/\s+/g,' ');
+  const bucket=total<60?'under':'over',complaint=managementDamageLevel(r).label,key=complaint;
   const g=groups[bucket].get(key)||{label:complaint,count:0,total:0,sites:new Set()};g.count++;g.total+=total;g.sites.add(r.site);groups[bucket].set(key,g);
  }
  return {now,sites,dates,rows,eff,m,groups:Object.fromEntries(Object.entries(groups).map(([k,v])=>[k,[...v.values()].sort((a,b)=>b.count-a.count||a.label.localeCompare(b.label))])),daily:performanceRows(now),sync:sites.map(k=>[k,fmtDT(new Date(syncInfo[k].last).toISOString()),fmtDT(new Date(stallBreaks[k].last).toISOString())])};
 }
-function managementPpt(s){
- const ppt=new PptxGenJS();ppt.defineLayout({name:'POLYTRON',width:13.23,height:7.48});ppt.layout='POLYTRON';ppt.author='2Wheels Service Center';ppt.subject='Laporan performansi service';ppt.title='Performa Operasional 2Wheels';ppt.company='Polytron';ppt.lang='id-ID';ppt.theme={headFontFace:'Arial',bodyFontFace:'Arial',lang:'id-ID'};
- ppt.defineSlideMaster({title:'POLYTRON',objects:[{image:{data:REPORT_BACKGROUND,x:0,y:0,w:13.23,h:7.48}}],slideNumber:{x:10.05,y:7.02,w:.35,h:.2,color:'666666',fontFace:'Arial',fontSize:9}});
- const fmt=v=>v===null||!Number.isFinite(v)?'—':v.toLocaleString('id-ID',{maximumFractionDigits:1}),pct=(n,d)=>d?fmt(n/d*100)+'%':'—';
- const period=s.dates.length===1?s.dates[0]:s.dates[0]+' s.d. '+s.dates.at(-1)+' ('+s.dates.length+' tanggal terpilih)';
- const sources=s.sites.map(k=>k+': https://docs.google.com/spreadsheets/d/'+SITES_CONFIG[k].sheetId+'/edit, tab Antrian dan Pengaturan').join('\n');
- const text=(sl,t,x,y,w,h,size=18,opt={})=>sl.addText(String(t),{x,y,w,h,fontFace:'Arial',fontSize:size,color:'242424',margin:0,breakLine:false,fit:'shrink',...opt});
- const base=(title,subtitle='')=>{const sl=ppt.addSlide('POLYTRON');sl.addShape(ppt.ShapeType.rect,{x:.34,y:1.48,w:12.55,h:5.19,fill:{color:'FFFFFF'},line:{color:'FFFFFF'}});text(sl,title,.52,.38,11.8,.52,30,{bold:true,color:'FFFFFF',objectName:'Title'});text(sl,subtitle||period+' / '+s.sites.join(', '),.54,1.03,11.7,.3,13,{color:'FFFFFF',objectName:'Subtitle'});text(sl,'Sumber: Operasional Service Center. Snapshot '+fmtDT(new Date(s.now).toISOString())+' WIB',.55,6.69,11.5,.22,9,{color:'666666'});sl.addNotes('Tanggal servis terpilih: '+s.dates.join(', ')+'\nStatus mengikuti kondisi saat ekspor.\nSources\n'+sources);return sl;};
- const table=(title,headers,rows,widths,subtitle='')=>{
-  const data=rows.length?rows:[headers.map((_,i)=>i?'—':'Tidak ada data')];
-  for(let at=0;at<data.length;at+=6){const sl=base(title+(data.length>6?' ('+(Math.floor(at/6)+1)+'/'+Math.ceil(data.length/6)+')':''),subtitle);sl.addTable([headers.map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:'D71920'}})),...data.slice(at,at+6)],{x:.55,y:1.75,w:12.1,colW:widths,border:{type:'solid',pt:.5,color:'DEDEDE'},fontFace:'Arial',fontSize:15,color:'242424',fill:'FFFFFF',margin:8,rowH:.59,autoPage:false,breakLine:false,verbose:false});}
- };
- let sl=ppt.addSlide();sl.addImage({data:REPORT_BACKGROUND,x:0,y:0,w:13.23,h:7.48});text(sl,'Performa Operasional\n2Wheels Service Center',.58,1.35,8.5,1.5,38,{bold:true,color:'FFFFFF',objectName:'Title'});text(sl,'Laporan untuk Management',.62,3.25,8,.4,22,{color:'FFFFFF'});text(sl,period,.62,5.28,11.7,.42,20,{bold:true});text(sl,'Site: '+s.sites.join(', '),.62,5.86,10,.3,18);text(sl,'Snapshot '+fmtDT(new Date(s.now).toISOString())+' WIB',.62,6.31,10,.25,12,{italic:true});sl.addNotes('Tanggal yang dipilih (tidak otomatis mencakup tanggal di antaranya): '+s.dates.join(', ')+'\n'+sources);
- const counts=[['Total antrean',s.rows.length],['Menunggu',s.rows.filter(r=>waiting(r,s.now)).length],['Proses',s.rows.filter(r=>r.status==='Dikerjakan').length],['Invoice / selesai',s.rows.filter(r=>['Selesai','Invoice','Invoiced'].includes(r.status)).length],['FBB',s.rows.filter(r=>r.status==='FBB').length],['Batal',s.rows.filter(r=>r.status==='Batal').length],['Booking',s.rows.filter(r=>r.status==='Booking').length]];
- sl=base('Ringkasan operasional');
- sl.addTable([['Indikator','Unit'],...counts],{x:.65,y:1.77,w:5.4,colW:[4,1.4],fontFace:'Arial',fontSize:17,rowH:.48,margin:7,border:{pt:.5,color:'DDDDDD'},autoPage:false});
- text(sl,'AVG Tunggu',6.65,1.9,5,.3,18);text(sl,fmt(s.m.wait)+' menit',6.65,2.3,5,.5,30,{bold:true});text(sl,'AVG SCL aktif',6.65,3.05,5,.3,18);text(sl,fmt(s.m.scl)+' menit',6.65,3.45,5,.5,30,{bold:true});text(sl,'AVG TOTAL',6.65,4.2,5,.3,18);text(sl,fmt(siteDurationDetails(s.rows)[2].value)+' menit',6.65,4.6,5,.5,30,{bold:true});text(sl,'AVG TOTAL = AVG Tunggu + AVG SCL. Booking dapat termasuk Menunggu setelah check-in.',6.65,5.55,5.1,.6,13);
- table('Performa per site',['Site','Antrean','Tunggu','Proses','Invoice','FBB','AVG Total\n(menit)'],s.sites.map(k=>{const r=s.rows.filter(r=>r.site===k);return[k,r.length,r.filter(r=>waiting(r,s.now)).length,r.filter(r=>r.status==='Dikerjakan').length,r.filter(r=>['Selesai','Invoice','Invoiced'].includes(r.status)).length,r.filter(r=>r.status==='FBB').length,fmt(siteDurationDetails(r)[2].value)];}),[1.1,1.5,1.4,1.4,1.5,1.3,3.9]);
- table('Performa harian per site',['Tanggal','Site','Antrean','AVG Tunggu','AVG SCL','AVG Total','Utilitas'],s.daily.map(r=>[r[0],r[1],r[2],fmt(r[9]),fmt(r[10]),fmt(r[11]),r[14]===null?'—':fmt(r[14])+'%']),[1.6,.8,1.3,2,2,2,2.4],'Durasi dalam menit. Utilitas kosong bila data historis belum lengkap');
- sl=base('Efisiensi operasional','Pembagi: seluruh unit invoice/selesai dan FBB pada tanggal servis terpilih');
- const bins=[['Total <60 menit',s.eff.under,'14804A'],['Total >60 menit',s.eff.over,'D71920'],['Tepat 60 menit',s.eff.equal,'D99600'],['Durasi belum valid',s.eff.missing,'949494']];
- if(s.eff.total)sl.addChart(ppt.ChartType.doughnut,[{name:'Unit selesai',labels:bins.map(b=>b[0]),values:bins.map(b=>b[1])}],{x:.7,y:1.9,w:5.3,h:4.1,showLegend:false,showPercent:true,showValue:false,showTitle:false,showBorder:false,holeSize:65,chartColors:bins.map(b=>b[2]),dataLabelPosition:'bestFit',dataLabelFormatCode:'0.0%',dataLabelColor:'242424',dataLabelFormatCodeSourceLinked:false,fontFace:'Arial'});else text(sl,'Belum ada unit selesai / FBB',.8,3,5,.6,24);
- bins.forEach((b,i)=>{text(sl,b[0],6.6,2+i*.8,5,.3,18);text(sl,b[1]+' unit ('+pct(b[1],s.eff.total)+')',6.6,2.34+i*.8,5,.3,20,{bold:true,color:b[2]});});text(sl,'Total selesai / FBB: '+s.eff.total+' unit',.9,6.12,10,.3,16,{bold:true});
- table('Efisiensi per site',['Site','Selesai + FBB','<60 menit','>60 menit','=60 menit','Belum valid'],s.sites.map(k=>{const e=totalEfficiencyStats(s.rows.filter(r=>r.site===k));return[k,e.total,e.under+' ('+pct(e.under,e.total)+')',e.over+' ('+pct(e.over,e.total)+')',e.equal,e.missing];}),[1,2,2.7,2.7,1.6,2.1]);
- for(const [bucket,title,n] of [['over','Keluhan / kerusakan: Total >60 menit',s.eff.over],['under','Keluhan / kerusakan: Total <60 menit',s.eff.under]]){
-  const rows=[];
-  for(const g of s.groups[bucket]){const pieces=g.label.match(/[\s\S]{1,150}/g)||['—'];pieces.forEach((part,i)=>rows.push([(i?'(lanjutan) ':'')+part,i?'':g.count,i?'':pct(g.count,n),i?'':fmt(g.total/g.count),i?'':[...g.sites].join(', ')]));}
-  table(title,['Keluhan sesuai sumber','Unit','% kelompok','AVG Total','Site'],rows,[6.2,.7,1.4,1.5,2.3],'Kelompok berdasarkan teks keluhan yang sama. Tidak menyimpulkan diagnosis atau penyebab keterlambatan');
+function wipAgeCounts(rows,now=Date.now()){
+ const dayMs=86400000,offset=7*3600000,today=Math.floor((now+offset)/dayMs);
+ const counts=[0,0,0];
+ for(const r of rows.filter(isWip)){
+  const date=String(r.tanggal||'').trim();
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))continue;
+  const start=Date.parse(date+'T00:00:00Z');
+  if(!Number.isFinite(start)||new Date(start).toISOString().slice(0,10)!==date)continue;
+  const days=today-Math.floor(start/dayMs);
+  if(days>=3&&days<=5)counts[0]++;
+  else if(days>=7&&days<=14)counts[1]++;
+  else if(days>14)counts[2]++;
  }
- const hours=Array(24).fill(0);s.rows.forEach(r=>{const t=timeStamp(r.dibuat);if(Number.isFinite(t)){const h=Number(new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Jakarta',hour:'2-digit',hour12:false}));if(h>=0&&h<24)hours[h]++;}});
- sl=base('Antrean masuk per jam','Jumlah input antrean pada tanggal servis terpilih. Jam dalam WIB');sl.addChart(ppt.ChartType.bar,[{name:'Unit',labels:hours.map((_,h)=>String(h).padStart(2,'0')),values:hours}],{x:.7,y:1.8,w:11.8,h:4.5,barDir:'col',showLegend:false,showValue:true,catAxisTitle:'Jam WIB',showCatName:false,showCatName:false,valAxisMinVal:0,valAxisTitle:'Unit',chartColors:['D71920'],fontFace:'Arial',dataLabelPosition:'outEnd',dataLabelFormatCode:'0',catAxisLabelFontSize:11,valAxisLabelFontSize:12});
- const outstanding=s.rows.map(r=>{const begin=timeStamp(waitStart(r)),wait=waiting(r,s.now)&&!r.mulai&&Number.isFinite(begin)?(s.now-begin)/60000:null,work=r.status==='Dikerjakan'&&!r.selesai?sclMinutes(r,new Date(s.now).toISOString()):null;return {r,wait,work};}).filter(x=>x.wait>60||x.work>60).sort((a,b)=>Math.max(b.wait||0,b.work||0)-Math.max(a.wait||0,a.work||0));
- table('Unit aktif yang perlu ditindaklanjuti',['Site / antrean','Kategori','Menit','Layanan / keluhan'],outstanding.flatMap(x=>{const label=(x.r.layanan||'—')+' / '+(x.r.keluhan||'—');return (label.match(/[\s\S]{1,160}/g)||['—']).map((part,i)=>[i?'lanjutan':x.r.site+' / '+x.r.no_antrian,i?'':x.wait>60?'Menunggu':'Pengerjaan',i?'':fmt(x.wait>60?x.wait:x.work),part]);}),[1.8,1.8,1,7.5],'Status saat ekspor. Waktu pengerjaan mengecualikan istirahat stall');
- table('Cakupan dan sinkronisasi data',['Site','Sinkron antrean (WIB)','Sinkron istirahat (WIB)'],s.sync,[1.2,5.45,5.45]);
- table('Tanggal servis dalam laporan',['Tanggal terpilih'],s.dates.map(d=>[d]),[12.1],'Hanya tanggal yang dipilih. Tanggal di antara pilihan tidak otomatis disertakan');
- sl=base('Definisi dan dasar perhitungan');
- const rules=['AVG TOTAL = AVG Tunggu + AVG SCL. Unit Batal tidak masuk pembagi AVG.','Efisiensi memakai Total per unit selesai/FBB: selesai − awal tunggu − istirahat stall selama pengerjaan.','Booking memakai check-in kedatangan. Walk-in memakai waktu dibuat.','Persentase <60 dan >60 memakai seluruh unit selesai/FBB, termasuk durasi yang belum valid sebagai pembagi.','Tepat 60 menit dan durasi belum valid ditampilkan terpisah. Durasi kosong bukan nol.','Keluhan mengikuti teks sumber. Satu unit dihitung sekali, meskipun teksnya memuat beberapa keluhan.','Status historis mengikuti kondisi terbaru saat ekspor. Utilitas memakai jam efektif 08.30–17.30 dengan istirahat 12.30–13.30.'];
- rules.forEach((r,i)=>text(sl,r,.7,1.85+i*.62,11.8,.51,16));return ppt;
+ return counts;
 }
+
+function isWip(r){return String(r.status||'').trim().toUpperCase()==='WIP';}
+function managementWipRows(s){
+ const nowIso=new Date(s.now).toISOString();
+ return s.rows.filter(isWip).map(r=>{
+  const start=timeStamp(waitStart(r)),end=r.mulai?timeStamp(r.mulai):s.now;
+  const wait=Number.isFinite(start)&&Number.isFinite(end)&&end>=start?(end-start)/60000:null;
+  const work=r.status==='Dikerjakan'&&!r.selesai?sclMinutes(r,nowIso):null;
+  return {r,wait,work};
+ }).sort((a,b)=>String(a.r.site).localeCompare(String(b.r.site))||String(a.r.tanggal).localeCompare(String(b.r.tanggal))||String(a.r.no_antrian).localeCompare(String(b.r.no_antrian),undefined,{numeric:true}));
+}
+
+function managementPpt(s){
+ const ppt=new PptxGenJS();ppt.defineLayout({name:'POLYTRON',width:13.23,height:7.48});ppt.layout='POLYTRON';ppt.author='2Wheels Service Center';ppt.title='Laporan Operasional 2Wheels';ppt.company='Polytron';ppt.lang='id-ID';ppt.theme={headFontFace:'Arial',bodyFontFace:'Arial',lang:'id-ID'};
+ ppt.defineSlideMaster({title:'POLYTRON',objects:[{image:{data:REPORT_BACKGROUND,x:0,y:0,w:13.23,h:7.48}}],slideNumber:{x:10.05,y:7.02,w:.35,h:.2,color:'666666',fontFace:'Arial',fontSize:9}});
+ const c={ink:'202B3B',muted:'637083',line:'DCE2E8',light:'F3F5F8',red:'C62828',green:'168354',amber:'A86808'};
+ const fmt=v=>v===null||!Number.isFinite(v)?'—':v.toLocaleString('id-ID',{maximumFractionDigits:1});
+ const period=s.dates.length===1?fmtDT(s.dates[0]):fmtDT(s.dates[0])+' – '+fmtDT(s.dates.at(-1))+' ('+s.dates.length+' tanggal terpilih)';
+ const text=(sl,t,x,y,w,h,size=16,opt={})=>sl.addText(String(t),{x,y,w,h,fontFace:'Arial',fontSize:size,color:c.ink,margin:0,fit:'shrink',...opt});
+ const rect=(sl,x,y,w,h,fill)=>sl.addShape(ppt.ShapeType.rect,{x,y,w,h,fill:{color:fill},line:{color:fill}});
+ const base=(title,sub)=>{const sl=ppt.addSlide('POLYTRON');rect(sl,.34,1.48,12.55,5.19,'FFFFFF');text(sl,title,.55,.4,11.8,.5,29,{bold:true,color:'FFFFFF'});text(sl,sub,.57,1.04,11.7,.27,12,{color:'FFFFFF'});text(sl,'Operasional Service Center • Snapshot '+fmtDT(new Date(s.now).toISOString())+' WIB',.57,6.76,11.5,.18,9,{color:c.muted});sl.addNotes('Tanggal terpilih: '+s.dates.join(', ')+'. Status saat ekspor.\n'+s.sites.map(k=>k+': https://docs.google.com/spreadsheets/d/'+SITES_CONFIG[k].sheetId+'/edit').join('\n'));return sl;};
+ const completed=s.rows.filter(terminal),wip=s.rows.filter(isWip);
+ let sl=base('Summary dashboard',period+' • '+s.sites.join(', '));
+ const main=[['Total antrean',s.rows.length],['Selesai / invoice + FBB',completed.length],['WIP',wip.length]];
+ main.forEach(([label,value],i)=>{const x=.65+i*4.05;text(sl,label,x,1.78,3.8,.3,16,{color:c.muted});text(sl,value,x,2.18,3.8,.68,40,{bold:true,color:i===2?c.red:c.ink});rect(sl,x,3.03,3.75,.025,c.line);});
+ const statuses=[['Menunggu',s.rows.filter(r=>waiting(r,s.now)).length],['Dikerjakan',s.rows.filter(r=>r.status==='Dikerjakan').length],['Invoice / selesai',s.rows.filter(r=>['Selesai','Invoice','Invoiced'].includes(r.status)).length],['FBB',s.rows.filter(r=>r.status==='FBB').length],['Booking',s.rows.filter(r=>r.status==='Booking').length],['Batal',s.rows.filter(r=>r.status==='Batal').length]];
+ statuses.forEach(([label,value],i)=>{const x=.65+i*2.02;text(sl,label,x,3.35,1.9,.25,12,{color:c.muted});text(sl,value,x,3.72,1.9,.42,24,{bold:true});});
+ rect(sl,.65,4.45,11.92,1.35,c.light);
+ [['AVG Tunggu',s.m.wait],['AVG SCL',s.m.scl],['AVG Total',siteDurationDetails(s.rows)[2].value]].forEach(([label,value],i)=>{const x=.9+i*3.98;text(sl,label,x,4.66,3.5,.26,15,{color:c.muted});text(sl,fmt(value)+' menit',x,5.02,3.5,.48,28,{bold:true});});
+ text(sl,'AVG Total = AVG Tunggu + AVG SCL. Booking yang sudah check-in juga dapat tercatat sebagai Menunggu.',.65,6.13,11.9,.3,11,{color:c.muted});
+ sl=base('WIP berdasarkan usia unit',period+' • Jumlah unit berstatus WIP pada site terpilih');
+ const ages=wipAgeCounts(s.rows,s.now),ageColors=[c.ink,c.amber,c.red];
+ ['3–5 hari','7–14 hari','>14 hari'].forEach((label,i)=>{const x=.7+i*4.03;text(sl,label,x,1.69,3.7,.3,16,{color:ageColors[i]});text(sl,ages[i]+' unit',x,2.05,3.7,.54,30,{bold:true,color:ageColors[i]});});
+ const ageRows=[...s.sites.map(site=>[site,...wipAgeCounts(s.rows.filter(r=>r.site===site),s.now)]),['TOTAL',...ages]];
+ const header=['Site','3–5 hari','7–14 hari','>14 hari'];
+ sl.addTable([header.map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:c.ink}})),...ageRows.map((r,i)=>r.map((v,j)=>({text:String(v),options:{bold:i===ageRows.length-1,fill:i===ageRows.length-1?'E9EDF2':i%2?'F5F7F9':'FFFFFF',color:j===3?c.red:c.ink,align:j?'center':'left'}})))],{x:.65,y:2.83,w:11.92,colW:[2.92,3,3,3],fontFace:'Arial',fontSize:17,margin:7,rowH:.44,border:{pt:.5,color:c.line},autoPage:false});
+ text(sl,'Usia dihitung dari tanggal servis. Usia 0–2 hari, 6 hari, dan tanggal tidak valid berada di luar kelompok di atas.',.65,6.2,11.9,.29,11,{color:c.muted});
+ const levels=['Level 0','Level 1','Level 2','Level 3','Belum terklasifikasi'];
+ const analyze=rows=>{
+  const m=metrics(rows),result={qty:rows.length,over:0,under:0,equal:0,missing:0,wait:m.wait,scl:m.scl,total:m.wait===null||m.scl===null?null:m.wait+m.scl};
+  for(const r of rows){const d=totalServiceMinutes(r);if(!Number.isFinite(d)||d<0)result.missing++;else if(d>60)result.over++;else if(d<60)result.under++;else result.equal++;}
+  return result;
+ };
+ const done=s.rows.filter(terminal);
+ const matrixSlide=(title,subtitle,headers,rows,widths,foot,color=c.ink)=>{
+  const pageSize=6;
+  for(let start=0;start<rows.length;start+=pageSize){
+   const page=base(title+(rows.length>pageSize?' ('+(start/pageSize+1)+'/'+Math.ceil(rows.length/pageSize)+')':''),subtitle);
+   page.addTable([headers.map(h=>({text:h,options:{bold:true,color:'FFFFFF',fill:color,align:'center'}})),...rows.slice(start,start+pageSize).map((row,i)=>row.map((value,j)=>({text:String(value),options:{bold:j===0||j===row.length-1||row[0]==='TOTAL',color:j?color:c.ink,fill:row[0]==='TOTAL'||j===row.length-1?'E8EDF3':i%2?'F3F5F8':'FFFFFF',align:j?'center':'left'}})))],{x:.65,y:1.9,w:11.92,colW:widths,fontFace:'Arial',fontSize:18,rowH:.54,margin:8,border:{pt:.5,color:c.line},autoPage:false});
+   text(page,foot,.65,6.18,11.92,.38,11,{color:c.muted});
+   page.addNotes('Cakupan: unit selesai, invoice, invoiced dan FBB pada site/tanggal terpilih. Setiap unit masuk satu level berdasarkan keluhan/layanan. Durasi TOTAL per unit = selesai dikurangi awal tunggu dan istirahat stall. AVG memakai durasi valid, bukan nol untuk data kosong. Total site dan TOTAL dihitung dari unit sumber, bukan rata-rata hasil antarlevel/site.');
+  }
+ };
+ const siteGroups=[...s.sites.map(site=>({label:site,rows:done.filter(r=>r.site===site)})),{label:'TOTAL',rows:done}];
+ matrixSlide('Ringkasan performance per site',period+' • Jumlah unit selesai / invoice + FBB',['Site','Total unit','>60 menit','<60 menit','=60 menit','Durasi belum valid'],siteGroups.map(g=>{const v=analyze(g.rows);return[g.label,v.qty,v.over,v.under,v.equal,v.missing];}),[1.52,1.8,1.9,1.9,1.9,2.9],'Total unit = >60 menit + <60 menit + tepat 60 menit + durasi belum valid.');
+ const headers=['Site',...levels,'Total site'],widths=[1.12,1.55,1.55,1.55,1.55,2.8,1.8];
+ for(const [key,title,color] of [['qty','QTY unit per level service',c.ink],['over','Unit >60 menit per level service',c.red],['under','Unit <60 menit per level service',c.green]]){
+  matrixSlide(title,period+' • Unit selesai / invoice + FBB',headers,siteGroups.map(g=>[g.label,...levels.map(level=>analyze(g.rows.filter(r=>managementDamageLevel(r).label===level))[key]),analyze(g.rows)[key]]),widths,key==='qty'?'QTY mencakup seluruh unit selesai / invoice + FBB, termasuk tepat 60 menit dan durasi belum valid.':'Kelompok berdasarkan durasi TOTAL per unit. Tepat 60 menit dan durasi belum valid tidak termasuk.',color);
+ }
+ for(const [key,title,foot] of [
+  ['wait','AVG Tunggu per level service','Rata-rata waktu dari awal tunggu sampai mulai pengerjaan. Booking memakai waktu check-in.'],
+  ['scl','AVG SCL per level service','Rata-rata durasi pengerjaan dari mulai sampai selesai, dikurangi istirahat stall.'],
+  ['total','AVG Total per level service','AVG Total = AVG Tunggu + AVG SCL. Total site dan TOTAL dihitung ulang dari unit sumber.']
+ ]){
+  matrixSlide(title,period+' • Satuan menit • Unit selesai / invoice + FBB',headers,siteGroups.map(g=>[g.label,...levels.map(level=>fmt(analyze(g.rows.filter(r=>managementDamageLevel(r).label===level))[key])),fmt(analyze(g.rows)[key])]),widths,foot+' Tanda — berarti belum ada durasi valid.');
+ }
+ return ppt;
+}
+
 async function exportManagementPpt(){
  const button=document.getElementById('performancePptDownload'),status=document.getElementById('performancePptStatus');if(button.dataset.busy==='1')return;
  button.dataset.busy='1';button.disabled=true;status.textContent='Menyusun PPT Management…';
@@ -2363,7 +2472,7 @@ function setupTVLayout(){
  const sites=$('#siteCardsGrid'),sitePanel=sites.parentElement;sitePanel.id='tvSitesPanel';const heading=document.createElement('div');heading.className='site-scroll-heading';heading.innerHTML='<b>Monitoring per site</b>';sitePanel.prepend(heading);
  setupHistoryCharts();
 
- installAutoScroll($('#rankList'),rank.querySelector('h3'),'rankScrollToggle','ranking site');
+ installAutoScroll($('#rankList'),rank.querySelector('h3'),'rankScrollToggle','list WIP per site');
  installAutoScroll(wait,wait.previousElementSibling,'waitScrollToggle','konsumen menunggu di atas satu jam');
 }
 
