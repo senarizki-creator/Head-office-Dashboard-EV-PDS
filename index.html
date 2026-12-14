@@ -459,15 +459,6 @@ body{font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif!important;
 #viewLiveTv h3{font-weight:750!important;line-height:1.3!important}
 #viewLiveTv b,#viewLiveTv strong{font-weight:750}
 #viewLiveTv .long-wait-timer{font-variant-numeric:tabular-nums;letter-spacing:.025em}
-#longWaitList .duration-alert,#longWorkList .duration-alert{border:2px solid #fbbf24!important;border-left-width:7px!important;background:#3c2c0a!important;color:#fff8df!important;border-radius:10px;padding:14px!important;line-height:1.45;box-shadow:inset 0 0 0 1px #fbbf2422}
-#longWaitList .duration-alert>div,#longWorkList .duration-alert>div{color:#fff8df!important;font-size:16px!important;overflow-wrap:anywhere}
-#longWaitList .duration-alert>div:first-of-type,#longWorkList .work-card-title{font-size:21px!important;font-weight:750;flex-wrap:wrap}
-#longWaitList .duration-alert .long-wait-timer,#longWorkList .duration-alert .long-wait-timer{color:#ffe083!important;background:#211900;border:1px solid #fbbf24;padding:3px 9px;border-radius:6px;font-size:24px!important;white-space:nowrap}
-#longWaitList .duration-alert.alert-critical,#longWorkList .duration-alert.alert-critical{border-color:#ff626c!important;background:#50121b!important;color:#fff1f2!important;box-shadow:inset 0 0 0 1px #ff626c44}
-#longWaitList .alert-critical>div,#longWorkList .alert-critical>div{color:#fff1f2!important}
-#longWaitList .alert-critical .long-wait-timer,#longWorkList .alert-critical .long-wait-timer{background:#2f0710;color:#fff!important;border-color:#ff858d}
-.duration-alert .duration-alert-label{display:inline-block;margin:0 0 9px;padding:3px 8px;border-radius:5px;background:#fbbf24;color:#241900;font-size:13px;font-weight:800;letter-spacing:.035em}
-.duration-alert.alert-critical .duration-alert-label{background:#f43f50;color:#fff}
 .service-level-badge{display:inline-flex;gap:7px;align-items:center;background:#d9eeff;color:#073566;border:2px solid #67bdff;border-radius:7px;padding:6px 10px;font-size:18px;font-weight:800;line-height:1.2}
 .service-level-badge.level-missing{background:#e5e7eb;color:#374151;border-color:#9ca3af;font-size:15px}
 #tvWaitSection h3,#tvWorkSection h3{color:var(--ink)!important}
@@ -477,11 +468,6 @@ body.tv50 #longWaitList .long-wait-timer,body.tv50 #longWorkList .long-wait-time
 
 
 /* Slow alert pulse: keep consumer information and timers continuously readable. */
-@keyframes service-alert-pulse{0%,100%{box-shadow:0 0 0 0 var(--alert-glow),inset 0 0 0 1px var(--alert-glow)}50%{box-shadow:0 0 0 4px var(--alert-glow),inset 0 0 18px var(--alert-glow)}}
-@keyframes service-label-pulse{0%,100%{opacity:1}50%{opacity:.68}}
-#longWaitList .duration-alert,#longWorkList .duration-alert{--alert-glow:#fbbf2466;animation:service-alert-pulse 2.4s ease-in-out infinite}
-#longWaitList .alert-critical,#longWorkList .alert-critical{--alert-glow:#ff626c88;animation-duration:2s}
-.duration-alert .duration-alert-label{animation:service-label-pulse 2.4s ease-in-out infinite}
 #totalEfficiency{display:flex;flex-direction:column;gap:7px;height:100%;min-height:0;font-family:'Segoe UI Variable Text','Segoe UI',Arial,sans-serif}
 #totalEfficiency .eff-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #totalEfficiency .eff-heading h3{font-size:19px!important;line-height:1.2!important;margin:0!important;color:var(--ink);font-weight:800}
@@ -504,6 +490,13 @@ body.tv50 #longWaitList .long-wait-timer,body.tv50 #longWorkList .long-wait-time
 
 .compact-counts .site-status-total{grid-column:span 2}.compact-counts .site-status-fbb{border-bottom:2px solid #fb923c}.compact-counts .site-status-cancel{border-bottom:2px solid #f87171}.compact-counts .site-status-wip{border-bottom:2px solid #a78bfa}.compact-counts .site-status-fbb b{color:#fb923c}.compact-counts .site-status-cancel b{color:#f87171}.compact-counts .site-status-wip b{color:#a78bfa}[data-theme="light"] .compact-counts .site-status-fbb b{color:#c2410c}[data-theme="light"] .compact-counts .site-status-cancel b{color:#b91c1c}[data-theme="light"] .compact-counts .site-status-wip b{color:#6d28d9}
 body #siteCardsGrid .compact-counts b{line-height:28px!important}body #siteCardsGrid .compact-counts span{display:block;line-height:17px!important}body #siteCardsGrid .compact-chart-title{line-height:18px}
+
+/* Neutral overdue lists: static surfaces, no colored severity or pulse. */
+#longWaitList .duration-alert,#longWorkList .duration-alert{border:1px solid var(--line)!important;background:var(--card-sub)!important;color:var(--ink)!important;border-radius:10px;padding:14px!important;line-height:1.45;box-shadow:none!important;animation:none!important;transition:none!important}
+#longWaitList .duration-alert>div,#longWorkList .duration-alert>div{color:var(--ink-secondary)!important;font-size:16px!important;overflow-wrap:anywhere}
+#longWaitList .duration-alert>div:first-of-type,#longWorkList .work-card-title{font-size:21px!important;font-weight:750;flex-wrap:wrap}
+#longWaitList .duration-alert .long-wait-timer,#longWorkList .duration-alert .long-wait-timer{color:var(--ink)!important;background:var(--card)!important;border:1px solid var(--line)!important;padding:3px 9px;border-radius:6px;font-size:24px!important;white-space:nowrap}
+#longWaitList .duration-alert-label,#longWorkList .duration-alert-label{display:inline-block;margin:0 0 9px;padding:3px 8px;border-radius:5px;background:var(--card)!important;color:var(--ink-secondary)!important;border:1px solid var(--line);font-size:13px;font-weight:800;letter-spacing:.035em;animation:none!important;box-shadow:none!important}
 </style>
 <style>body{font-size:16px}#siteCardsGrid{grid-template-columns:repeat(3,minmax(0,1fr))}#siteMechDots_JSL,#siteMechDots_JTR,#siteMechDots_SLO{display:flex;flex-wrap:wrap}.badge-site-SLO{background:#8b5cf622;color:#a78bfa}#syncSummary{flex-shrink:0}.text-xs{font-size:14px!important}.text-sm{font-size:15px!important}#viewLiveTv>div:first-child{width:70%!important}@media(max-width:1400px){#siteCardsGrid{grid-template-columns:1fr}#siteCardsGrid>div{padding:16px}header{height:auto!important;min-height:64px;flex-wrap:wrap}}@media(max-width:900px){html,body{height:auto!important;min-height:100vh;overflow:auto!important}#viewLiveTv{flex-direction:column;height:auto}#viewLiveTv>div{width:100%!important;height:auto;overflow:visible}#viewLiveTv>div:first-child{width:100%!important}#viewLiveTv .grid-cols-6{grid-template-columns:repeat(3,1fr)}#viewTable{height:auto}header{padding:12px!important}}button:focus-visible,a:focus-visible{outline:2px solid #60a5fa;outline-offset:3px}</style><style>#viewLiveTv .text-center:has(> #valSlaTv),#viewLiveTv .text-center:has(> #valUtilTv){position:relative;flex:1;align-self:flex-start}#valSlaTv,#valUtilTv{position:absolute;top:30px;left:0;width:100%;margin:0!important}#valSlaTv+div,#valUtilTv+div{margin-top:12px!important}#viewLiveTv svg{display:block;margin:auto}#utilExplanation{font-size:12px!important;line-height:1.5}</style><style>@media(min-width:1100px){
 html,body{height:100vh!important;overflow:hidden!important}body>div.flex-1{min-height:0}header{min-height:52px!important;height:52px!important;flex-wrap:nowrap!important}header h1{font-size:14px!important}#syncSummary{padding:6px 16px!important;font-size:12px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
